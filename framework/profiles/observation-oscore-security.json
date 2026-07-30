@@ -1,0 +1,30 @@
+﻿{
+  "profile_id": "observation-oscore-security",
+  "procedure": "observation",
+  "lwm2m_version": "1.2",
+  "description": "Observation security profile with OSCORE-style integrity and freshness guards against notification tampering and replay.",
+  "model": "framework/generated/observation/Observation_OSCORE_Security.xml",
+  "security": {
+    "oscore_enabled": true,
+    "notification_integrity_enabled": true,
+    "replay_protection_enabled": true
+  },
+  "attacker": {
+    "notification_tamper_enabled": true,
+    "replay_enabled": true,
+    "attack_effect_expected": false
+  },
+  "queries": {
+    "deadlock_freedom": 0,
+    "normal_observation_reachable": 1,
+    "oscore_blocks_tamper": 2,
+    "oscore_blocks_replay": 3
+  },
+  "primary_query": "oscore_blocks_tamper",
+  "industrial_properties": [
+    "notification_integrity",
+    "notification_freshness",
+    "tamper_effect_blocking",
+    "replay_effect_blocking"
+  ]
+}

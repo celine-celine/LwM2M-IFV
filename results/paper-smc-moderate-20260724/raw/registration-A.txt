@@ -1,0 +1,18 @@
+Options for the verification:
+  Generating no trace
+  Search order is breadth first
+  Using conservative space optimisation
+  Seed is 20260724
+  State space representation uses minimal constraint systems with future testing
+  Using HashMap + Compress integers for discrete state storage
+[2K
+Verifying formula 1 at .\results\paper-smc-moderate-20260724\queries\registration.q:1
+[2K -- Formula is satisfied.
+(194/200 runs) Pr(<> …) in [0.935849,0.988913] (95% CI)
+Values in [4.41284,1999.54] mean=1005.82 steps=142.509: 14 12 13 18 12 18 15 15 5 9 17 17 11 18
+[2K
+Verifying formula 2 at .\results\paper-smc-moderate-20260724\queries\registration.q:2
+[2K -- Formula is satisfied.
+(200 runs) E(max) = ≈ 0
+
+Values in [0,0] mean=0 steps=1: 200
