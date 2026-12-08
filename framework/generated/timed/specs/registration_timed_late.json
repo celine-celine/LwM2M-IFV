@@ -1,0 +1,32 @@
+{
+    "base":  "framework/generated/registration/Registration_Core.xml",
+    "out":  "framework/generated/timed/Registration_Timed_Late.xml",
+    "consts":  {
+                   "T_PROC":  30000,
+                   "ACK_DEADLINE":  21000
+               },
+    "client":  {
+                   "invariant":  "t \u0026lt;= ACK_DEADLINE",
+                   "wait_location":  "S_WAIT_ACK",
+                   "error_id":  "id5",
+                   "template":  "Client",
+                   "error_assignment":  "client_state[id] = CLIENT_STATE_ERROR",
+                   "clock":  "t",
+                   "reset_anchor":  "client_message_id[id] = client_message_id[id] + 1",
+                   "deadline":  "ACK_DEADLINE",
+                   "wait_id":  "id3"
+               },
+    "server":  {
+                   "invariant":  "st \u0026lt;= T_PROC",
+                   "reset_anchor":  "object_list_received[current_client] = true",
+                   "delay":  "T_PROC",
+                   "clock":  "st",
+                   "guard_anchor":  "client_message_id[current_client] \u0026gt; server_last_msg_id[current_client]",
+                   "wait_location":  "S_VALIDATE",
+                   "uncommit":  true,
+                   "template":  "RegistrationServer"
+               },
+    "broadcast":  [
+                      "register_ack"
+                  ]
+}

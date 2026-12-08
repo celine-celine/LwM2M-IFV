@@ -1,0 +1,33 @@
+{
+    "base":  "framework/generated/bootstrap/Bootstrap_Core.xml",
+    "out":  "framework/generated/timed/Bootstrap_Timed_Late.xml",
+    "consts":  {
+                   "T_PROC":  30000,
+                   "BOOT_DEADLINE":  21000
+               },
+    "client":  {
+                   "invariant":  "t \u0026lt;= BOOT_DEADLINE",
+                   "wait_location":  "S_BOOTSTRAPPING",
+                   "error_id":  "id15",
+                   "template":  "Client",
+                   "error_assignment":  "client_error[id] = true,\nclient_state[id] = CLIENT_STATE_ERROR",
+                   "clock":  "t",
+                   "reset_anchor":  "client_state[id] = CLIENT_STATE_BOOTSTRAPPING",
+                   "deadline":  "BOOT_DEADLINE",
+                   "wait_id":  "id12"
+               },
+    "server":  {
+                   "invariant":  "st \u0026lt;= T_PROC",
+                   "delay":  "T_PROC",
+                   "wait_location":  "S_SEND_CONFIG",
+                   "guard_source":  "id3",
+                   "template":  "BootstrapServer",
+                   "guard_target":  "id1",
+                   "clock":  "st",
+                   "reset_anchor":  "dtls_established[current_client] = DTLS_ENABLED",
+                   "uncommit":  true
+               },
+    "broadcast":  [
+                      "bootstrap_config"
+                  ]
+}
