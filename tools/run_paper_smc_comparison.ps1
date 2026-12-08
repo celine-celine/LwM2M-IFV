@@ -166,7 +166,7 @@ $observationQuery = Join-Path $queryDir "observation.q"
 $observationRetransmissionQuery = Join-Path $queryDir "observation-retransmissions.q"
 Write-Utf8NoBom $bootstrapQuery "Pr[<=21000;$Runs] (<> client_bootstrapped[0])`nE[<=21000;$Runs] (max: retransmission_count[0])`n"
 Write-Utf8NoBom $registrationQuery "Pr[<=21000;$Runs] (<> client_registered[0])`nE[<=21000;$Runs] (max: retransmission_count[0])`n"
-Write-Utf8NoBom $observationQuery "Pr[<=210000;$Runs] (<> notification_received[0] > 0)`nE[<=210000;$Runs] (max: notification_received[0])`n"
+Write-Utf8NoBom $observationQuery "Pr[<=210000;$Runs] (<> notification_received[0] > 0)`nE[<=210000;$Runs] (max: notification_received[0])`nE[<=210000;$Runs] (max: ObservationHandler1.g)`n"
 Write-Utf8NoBom $observationRetransmissionQuery "E[<=210000;$Runs] (max: retransmission_count[0])`n"
 
 $rows = @()
@@ -191,6 +191,8 @@ foreach ($configuration in $configurations) {
         probability_upper = $bootstrapProbability.upper
         expected_received = ""
         expected_received_half_width = ""
+        expected_max_gap = ""
+        expected_max_gap_half_width = ""
         expected_retransmissions = $bootstrapExpectations[0].estimate
         expected_retransmissions_half_width = $bootstrapExpectations[0].half_width
         source_model = "framework/generated/bootstrap/Bootstrap_SMC.xml"
@@ -216,6 +218,8 @@ foreach ($configuration in $configurations) {
         probability_upper = $registrationProbability.upper
         expected_received = ""
         expected_received_half_width = ""
+        expected_max_gap = ""
+        expected_max_gap_half_width = ""
         expected_retransmissions = $registrationExpectations[0].estimate
         expected_retransmissions_half_width = $registrationExpectations[0].half_width
         source_model = "framework/generated/registration/Registration_SMC.xml"
@@ -228,6 +232,12 @@ foreach ($configuration in $configurations) {
     $observationOutput = Invoke-SmcRun "observation-$id" $observationModel $observationQuery
     $observationProbability = Get-Probability $observationOutput
     $observationExpectations = @(Get-Expectations $observationOutput)
+    $observationGapEstimate = ""
+    $observationGapHalfWidth = ""
+    if ($observationExpectations.Count -ge 2) {
+        $observationGapEstimate = $observationExpectations[1].estimate
+        $observationGapHalfWidth = $observationExpectations[1].half_width
+    }
     $retransmissionEstimate = 0.0
     $retransmissionHalfWidth = 0.0
     if ($id -eq "C") {
@@ -251,6 +261,8 @@ foreach ($configuration in $configurations) {
         probability_upper = $observationProbability.upper
         expected_received = $observationExpectations[0].estimate
         expected_received_half_width = $observationExpectations[0].half_width
+        expected_max_gap = $observationGapEstimate
+        expected_max_gap_half_width = $observationGapHalfWidth
         expected_retransmissions = $retransmissionEstimate
         expected_retransmissions_half_width = $retransmissionHalfWidth
         source_model = $observationSources[$id].Substring($repoRoot.Length + 1).Replace("\", "/")
