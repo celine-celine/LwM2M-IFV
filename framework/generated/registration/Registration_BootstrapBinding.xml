@@ -31,6 +31,7 @@ chan register_ack[MAX_CLIENTS];
 chan register_reject[MAX_CLIENTS];
 
 bool client_bootstrapped[MAX_CLIENTS];
+bool bootstrap_completed[MAX_CLIENTS];
 bool config_verified[MAX_CLIENTS];
 bool client_registered[MAX_CLIENTS];
 bool registration_rejected[MAX_CLIENTS];
@@ -141,6 +142,7 @@ BOOTSTRAPPED_CREDENTIAL</label>
 			<target ref="id9"/>
 			<label kind="assignment" x="-272" y="102">config_verified[id] = true,
 client_bootstrapped[id] = true,
+bootstrap_completed[id] = true,
 client_state[id] = 
 CLIENT_STATE_BOOTSTRAP_COMPLETE</label>
 		</transition>

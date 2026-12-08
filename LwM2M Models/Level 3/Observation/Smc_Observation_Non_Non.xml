@@ -53,7 +53,8 @@ bool security_enabled = true;</declaration>
 		<name x="5" y="5">ObservationHandler</name>
 		<declaration>int[0, 1000000] observation_attempts = 0;
 int selected_client = -1;
-clock t;</declaration>
+clock t;
+clock g;</declaration>
 		<location id="id0" x="-1156" y="-629">
 			<name x="-1166" y="-663">S_IDLE</name>
 			<label kind="invariant" x="-1207" y="-603">t &lt;= 0</label>
@@ -83,7 +84,8 @@ clock t;</declaration>
 			<source ref="id3"/>
 			<target ref="id4"/>
 			<label kind="synchronisation" x="-280" y="-748">notification[selected_client]?</label>
-			<label kind="assignment" x="-280" y="-731">observation_cycle_count = observation_cycle_count + 1,
+			<label kind="assignment" x="-280" y="-731">g = 0,
+observation_cycle_count = observation_cycle_count + 1,
 notification_received[selected_client] = notification_received[selected_client] + 1,
 t = 0</label>
 		</transition>
