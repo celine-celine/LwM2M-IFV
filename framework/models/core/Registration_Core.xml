@@ -3,7 +3,7 @@
 <nta>
 	<declaration>// Registration core profile model.
 // The model abstracts LwM2M Registration as:
-// Bootstrap complete -> Register -> object list -> server validation -> ACK.
+// Bootstrap complete -&gt; Register -&gt; object list -&gt; server validation -&gt; ACK.
 
 const int MAX_CLIENTS = 2;
 typedef int[0, MAX_CLIENTS-1] client_id_t;
@@ -14,7 +14,6 @@ const int CLIENT_STATE_REGISTER_RECEIVED = 3;
 const int CLIENT_STATE_REGISTERED = 4;
 const int CLIENT_STATE_ERROR = 5;
 
-const bool DTLS_ENABLED = true;
 
 chan register_start[MAX_CLIENTS];
 chan register_objects[MAX_CLIENTS];
@@ -49,35 +48,35 @@ int registration_turn = 0;
 		<location id="id3" x="140" y="80">
 			<name x="90" y="46">S_WAIT_ACK</name>
 		</location>
-		<location id="id4" x="440" y="0">
-			<name x="430" y="-34">S_REGISTERED</name>
+		<location id="id4" x="612" y="8">
+			<name x="602" y="-26">S_REGISTERED</name>
 		</location>
-		<location id="id5" x="440" y="180">
-			<name x="430" y="146">S_ERROR</name>
+		<location id="id5" x="612" y="188">
+			<name x="602" y="154">S_ERROR</name>
 		</location>
 		<init ref="id0"/>
 		<transition id="id6">
 			<source ref="id0"/>
 			<target ref="id1"/>
-			<label kind="guard" x="-750" y="20">bootstrap_completed[id] &amp;&amp; id == registration_turn</label>
-			<label kind="assignment" x="-750" y="40">client_state[id] = CLIENT_STATE_REGISTERING,
+			<label kind="guard" x="-773" y="-37">bootstrap_completed[id] &amp;&amp; id == registration_turn</label>
+			<label kind="assignment" x="-773" y="-17">client_state[id] = CLIENT_STATE_REGISTERING,
 client_message_id[id] = client_message_id[id] + 1</label>
 		</transition>
 		<transition id="id7">
 			<source ref="id1"/>
 			<target ref="id2"/>
-			<label kind="synchronisation" x="-450" y="50">register_start[id]!</label>
+			<label kind="synchronisation" x="-442" y="93">register_start[id]!</label>
 		</transition>
 		<transition id="id8">
 			<source ref="id2"/>
 			<target ref="id3"/>
-			<label kind="synchronisation" x="-150" y="50">register_objects[id]!</label>
+			<label kind="synchronisation" x="-119" y="59">register_objects[id]!</label>
 		</transition>
 		<transition id="id9">
 			<source ref="id3"/>
 			<target ref="id4"/>
-			<label kind="synchronisation" x="150" y="0">register_ack[id]?</label>
-			<label kind="assignment" x="150" y="20">registration_ack_received[id] = true,
+			<label kind="synchronisation" x="34" y="-96">register_ack[id]?</label>
+			<label kind="assignment" x="34" y="-76">registration_ack_received[id] = true,
 client_registered[id] = true,
 client_state[id] = CLIENT_STATE_REGISTERED,
 registration_completed_count = registration_completed_count + 1</label>
@@ -85,20 +84,20 @@ registration_completed_count = registration_completed_count + 1</label>
 		<transition id="id10">
 			<source ref="id3"/>
 			<target ref="id5"/>
-			<label kind="guard" x="150" y="170">registration_rejected[id]</label>
-			<label kind="assignment" x="150" y="190">client_state[id] = CLIENT_STATE_ERROR</label>
+			<label kind="guard" x="59" y="167">registration_rejected[id]</label>
+			<label kind="assignment" x="59" y="187">client_state[id] = CLIENT_STATE_ERROR</label>
 		</transition>
 		<transition id="id11">
 			<source ref="id4"/>
 			<target ref="id4"/>
-			<nail x="380" y="-60"/>
-			<nail x="500" y="-60"/>
+			<nail x="552" y="-52"/>
+			<nail x="672" y="-52"/>
 		</transition>
 		<transition id="id12">
 			<source ref="id5"/>
 			<target ref="id5"/>
-			<nail x="380" y="240"/>
-			<nail x="500" y="240"/>
+			<nail x="552" y="248"/>
+			<nail x="672" y="248"/>
 		</transition>
 	</template>
 	<template>
@@ -122,8 +121,8 @@ registration_completed_count = registration_completed_count + 1</label>
 			<name x="300" y="-374">S_VALIDATE</name>
 			<committed/>
 		</location>
-		<location id="id18" x="640" y="-340">
-			<name x="580" y="-374">S_SEND_ACK</name>
+		<location id="id18" x="790" y="-340">
+			<name x="730" y="-374">S_SEND_ACK</name>
 			<committed/>
 		</location>
 		<location id="id19" x="-520" y="-100">
@@ -147,32 +146,33 @@ current_client = 0</label>
 		<transition id="id22">
 			<source ref="id14"/>
 			<target ref="id15"/>
-			<label kind="guard" x="-510" y="-400">current_client &lt; MAX_CLIENTS</label>
+			<label kind="guard" x="-527" y="-399">current_client &lt; MAX_CLIENTS</label>
 		</transition>
 		<transition id="id23">
 			<source ref="id15"/>
 			<target ref="id16"/>
-			<label kind="synchronisation" x="-230" y="-370">register_start[current_client]?</label>
+			<label kind="synchronisation" x="-280" y="-442">register_start[current_client]?</label>
 		</transition>
 		<transition id="id24">
 			<source ref="id16"/>
 			<target ref="id17"/>
-			<label kind="synchronisation" x="70" y="-370">register_objects[current_client]?</label>
-			<label kind="assignment" x="70" y="-350">object_list_received[current_client] = true</label>
+			<label kind="synchronisation" x="-25" y="-411">register_objects[current_client]?</label>
+			<label kind="assignment" x="-25" y="-391">object_list_received[current_client] = true</label>
 		</transition>
 		<transition id="id25">
 			<source ref="id17"/>
 			<target ref="id18"/>
-			<label kind="guard" x="360" y="-410">client_message_id[current_client] &gt; server_last_msg_id[current_client]</label>
-			<label kind="assignment" x="360" y="-390">message_fresh[current_client] = true,
+			<label kind="guard" x="348" y="-453">client_message_id[current_client] &gt; server_last_msg_id[current_client]</label>
+			<label kind="assignment" x="348" y="-433">message_fresh[current_client] = true,
 server_last_msg_id[current_client] = client_message_id[current_client]</label>
 		</transition>
 		<transition id="id26">
 			<source ref="id18"/>
 			<target ref="id14"/>
-			<label kind="synchronisation" x="650" y="-370">register_ack[current_client]!</label>
-			<label kind="assignment" x="650" y="-350">current_client = current_client + 1,
+			<label kind="synchronisation" x="106" y="-211">register_ack[current_client]!</label>
+			<label kind="assignment" x="102" y="-187">current_client = current_client + 1,
 registration_turn = registration_turn + 1</label>
+			<nail x="136" y="-229"/>
 		</transition>
 		<transition id="id27">
 			<source ref="id19"/>

@@ -3,7 +3,7 @@
   "procedure": "registration",
   "lwm2m_version": "1.2",
   "description": "Bootstrap-to-Registration security binding profile requiring Registration server identity and credential to match the values provisioned during Bootstrap.",
-  "model": "framework/generated/registration/Registration_BootstrapBinding.xml",
+  "model": "framework/models/security/Registration_BootstrapBinding.xml",
   "security": {
     "bootstrap_required": true,
     "binding_enabled": true,

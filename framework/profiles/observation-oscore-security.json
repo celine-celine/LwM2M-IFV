@@ -3,7 +3,7 @@
   "procedure": "observation",
   "lwm2m_version": "1.2",
   "description": "Observation security profile with OSCORE-style integrity and freshness guards against notification tampering and replay.",
-  "model": "framework/generated/observation/Observation_OSCORE_Security.xml",
+  "model": "framework/models/security/Observation_OSCORE_Security.xml",
   "security": {
     "oscore_enabled": true,
     "notification_integrity_enabled": true,

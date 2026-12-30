@@ -3,7 +3,7 @@
   "procedure": "bootstrap",
   "lwm2m_version": "1.2",
   "description": "SMC Bootstrap onboarding reliability profile with DTLS delay, configuration loss, timeout, and retransmission.",
-  "model": "framework/generated/bootstrap/Bootstrap_SMC.xml",
+  "model": "framework/models/smc/Bootstrap_SMC.xml",
   "security": {
     "dtls_enabled": true,
     "dtls_handshake_delay": 100

@@ -3,7 +3,7 @@
   "procedure": "industrial-scenario",
   "lwm2m_version": "1.2",
   "description": "Specific industrial scenario layer model with a PolicyMonitor automaton that maps binding, identity, clone rejection, and cleanup events to command authorization and stale-session cleanup predicates.",
-  "model": "framework/generated/industrial/IndustrialPolicy_BindingCleanup.xml",
+  "model": "framework/models/security/IndustrialPolicy_BindingCleanup.xml",
   "security": {
     "bootstrap_registration_binding": true,
     "endpoint_identity_binding": true,

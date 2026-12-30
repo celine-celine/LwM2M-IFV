@@ -65,12 +65,12 @@ int server_last_msg_id[MAX_CLIENTS];
 		<transition id="id3">
 			<source ref="id0"/>
 			<target ref="id1"/>
-			<label kind="synchronisation" x="-750" y="-350">bootstrap_request[0]?</label>
+			<label kind="synchronisation" x="-697" y="-382">bootstrap_request[0]?</label>
 		</transition>
 		<transition id="id4">
 			<source ref="id1"/>
 			<target ref="id2"/>
-			<label kind="synchronisation" x="-450" y="-350">bootstrap_config[0]!</label>
+			<label kind="synchronisation" x="-399" y="-348">bootstrap_config[0]!</label>
 		</transition>
 		<transition id="id5">
 			<source ref="id2"/>
@@ -93,26 +93,26 @@ int server_last_msg_id[MAX_CLIENTS];
 			<committed/>
 		</location>
 		<location id="id9" x="20" y="100">
-			<name x="-40" y="66">S_BOOTSTRAP_DONE</name>
+			<name x="-85" y="68">S_BOOTSTRAP_DONE</name>
 		</location>
 		<location id="id10" x="275" y="0">
-			<name x="215" y="-34">S_SELECT_BOUND</name>
+			<name x="238" y="-34">S_SELECT_BOUND</name>
 			<committed/>
 		</location>
 		<location id="id11" x="275" y="200">
-			<name x="215" y="166">S_SELECT_ROGUE</name>
+			<name x="221" y="136">S_SELECT_ROGUE</name>
 			<committed/>
 		</location>
 		<location id="id12" x="529" y="100">
-			<name x="469" y="66">S_SEND_REGISTER</name>
+			<name x="493" y="68">S_SEND_REGISTER</name>
 			<committed/>
 		</location>
 		<location id="id13" x="714" y="102">
-			<name x="654" y="68">S_SEND_OBJECTS</name>
+			<name x="646" y="68">S_SEND_OBJECTS</name>
 			<committed/>
 		</location>
 		<location id="id14" x="867" y="102">
-			<name x="817" y="68">S_WAIT_RESULT</name>
+			<name x="782" y="68">S_WAIT_RESULT</name>
 		</location>
 		<location id="id15" x="1088" y="-17">
 			<name x="1037" y="8">S_REGISTERED</name>
@@ -149,8 +149,8 @@ CLIENT_STATE_BOOTSTRAP_COMPLETE</label>
 		<transition id="id20">
 			<source ref="id9"/>
 			<target ref="id10"/>
-			<label kind="guard" x="0" y="-45">client_bootstrapped[id]</label>
-			<label kind="assignment" x="0" y="-25">registration_server_id[id] = 
+			<label kind="guard" x="-8" y="-79">client_bootstrapped[id]</label>
+			<label kind="assignment" x="-8" y="-59">registration_server_id[id] = 
 bootstrapped_server_id[id],
 registration_credential[id] = 
 bootstrapped_credential[id]</label>
@@ -158,8 +158,8 @@ bootstrapped_credential[id]</label>
 		<transition id="id21">
 			<source ref="id9"/>
 			<target ref="id11"/>
-			<label kind="guard" x="8" y="133">client_bootstrapped[id]</label>
-			<label kind="assignment" x="8" y="153">registration_server_id[id] = 
+			<label kind="guard" x="0" y="175">client_bootstrapped[id]</label>
+			<label kind="assignment" x="0" y="195">registration_server_id[id] = 
 ROGUE_SERVER_ID,
 registration_credential[id] = 
 ROGUE_CREDENTIAL,
@@ -169,7 +169,7 @@ true</label>
 		<transition id="id22">
 			<source ref="id10"/>
 			<target ref="id12"/>
-			<label kind="assignment" x="357" y="-25">client_state[id] = 
+			<label kind="assignment" x="374" y="-51">client_state[id] = 
 CLIENT_STATE_REGISTERING,
 client_message_id[id] = 
 client_message_id[id] + 1</label>
@@ -177,7 +177,7 @@ client_message_id[id] + 1</label>
 		<transition id="id23">
 			<source ref="id11"/>
 			<target ref="id12"/>
-			<label kind="assignment" x="357" y="153">client_state[id] = 
+			<label kind="assignment" x="374" y="170">client_state[id] = 
 CLIENT_STATE_REGISTERING,
 client_message_id[id] = 
 client_message_id[id] + 1</label>
@@ -195,16 +195,16 @@ client_message_id[id] + 1</label>
 		<transition id="id26">
 			<source ref="id14"/>
 			<target ref="id15"/>
-			<label kind="synchronisation" x="825" y="-33">register_ack[id]?</label>
-			<label kind="assignment" x="825" y="-13">client_registered[id] = true,
+			<label kind="synchronisation" x="790" y="-54">register_ack[id]?</label>
+			<label kind="assignment" x="790" y="-34">client_registered[id] = true,
 client_state[id] = 
 CLIENT_STATE_REGISTERED</label>
 		</transition>
 		<transition id="id27">
 			<source ref="id14"/>
 			<target ref="id16"/>
-			<label kind="synchronisation" x="833" y="170">register_reject[id]?</label>
-			<label kind="assignment" x="833" y="190">registration_rejected[id] = 
+			<label kind="synchronisation" x="799" y="167">register_reject[id]?</label>
+			<label kind="assignment" x="799" y="187">registration_rejected[id] = 
 true,
 client_state[id] = 
 CLIENT_STATE_ERROR</label>

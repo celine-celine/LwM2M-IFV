@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.6//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_6.dtd'>
+<nta>
+	<declaration>// Improved Observation flow model.
+// This generated model keeps a long-lived Observe relation across multiple Notify messages
+// and adds an abstract CoAP ACK/Reset response path.
+
+const int MAX_CLIENTS = 2;
+typedef int[0, MAX_CLIENTS-1] client_id_t;
+
+const int CLIENT_STATE_REGISTERED = 5;
+const int CLIENT_STATE_OBSERVING = 6;
+const int CLIENT_STATE_NOTIFYING = 7;
+
+const int MAX_NOTIFICATIONS_PER_OBSERVATION = 2;
+const bool RESET_ENABLED = true;
+const double NOTIFICATION_RATE = 0.01;
+const int WEIGHT_NOTIFY_SUCCESS = 995;
+const int WEIGHT_NOTIFY_LOSS = 5;
+const int WEIGHT_ACK = 990;
+const int WEIGHT_RESET = 10;
+const int OBSERVATION_DEADLINE = 210000;
+
+int registration_completed_count = MAX_CLIENTS;
+
+broadcast chan observe_start[MAX_CLIENTS];
+broadcast chan observe_stop[MAX_CLIENTS];
+broadcast chan notification[MAX_CLIENTS];
+broadcast chan coap_ack[MAX_CLIENTS];
+broadcast chan coap_reset[MAX_CLIENTS];
+
+int client_state[MAX_CLIENTS];
+bool client_observed[MAX_CLIENTS];
+bool reset_received[MAX_CLIENTS];
+bool observation_completed = false;
+bool notification_pending[MAX_CLIENTS];
+
+int notification_sent[MAX_CLIENTS];
+int notification_received[MAX_CLIENTS];
+int notification_lost[MAX_CLIENTS];
+int ack_sent[MAX_CLIENTS];
+int reset_sent[MAX_CLIENTS];
+</declaration>
+	<template>
+		<name x="5" y="5">ObservationHandler</name>
+		<declaration>int current_client = 0;
+int selected_client = 0;
+int current_notifications = 0;
+clock t;</declaration>
+		<location id="id0" x="-779" y="-481">
+			<name x="-789" y="-515">S_IDLE</name>
+			<label kind="invariant" x="-789" y="-461">t &lt;= 0</label>
+		</location>
+		<location id="id1" x="-782" y="-297">
+			<name x="-842" y="-331">S_SELECT_CLIENT</name>
+			<committed/>
+		</location>
+		<location id="id2" x="-467" y="-297">
+			<name x="-527" y="-331">S_START_OBSERVE</name>
+			<committed/>
+		</location>
+		<location id="id3" x="-204" y="-297">
+			<name x="-274" y="-331">S_WAIT_NOTIFY</name>
+			<label kind="invariant" x="-274" y="-277">t &lt;= OBSERVATION_DEADLINE</label>
+		</location>
+		<location id="id4" x="167" y="-294">
+			<name x="107" y="-328">S_DECIDE_RESPONSE</name>
+			<committed/>
+		</location>
+		<location id="id5" x="-59" y="-552">
+			<name x="-119" y="-586">S_SEND_ACK_CONTINUE</name>
+			<committed/>
+		</location>
+		<location id="id6" x="447" y="-294">
+			<name x="382" y="-331">S_SEND_ACK_CANCEL</name>
+			<committed/>
+		</location>
+		<location id="id7" x="450" y="-187">
+			<name x="390" y="-221">S_SEND_RESET</name>
+			<committed/>
+		</location>
+		<location id="id8" x="731" y="-297">
+			<name x="671" y="-331">S_CANCEL_OBSERVE</name>
+			<committed/>
+		</location>
+		<location id="id9" x="-782" y="-59">
+			<name x="-909" y="-68">S_COMPLETED</name>
+			<label kind="invariant" x="-792" y="-39">t &lt;= OBSERVATION_DEADLINE</label>
+		</location>
+		<branchpoint id="id10" x="305" y="-294"/>
+		<init ref="id0"/>
+		<transition id="id11">
+			<source ref="id0"/>
+			<target ref="id1"/>
+			<label kind="guard" x="-1156" y="-436">registration_completed_count == MAX_CLIENTS</label>
+			<label kind="assignment" x="-1156" y="-416">current_client = 0,
+t = 0</label>
+		</transition>
+		<transition id="id12">
+			<source ref="id1"/>
+			<target ref="id9"/>
+			<label kind="guard" x="-1079" y="-207">current_client &gt;= MAX_CLIENTS</label>
+			<label kind="assignment" x="-1079" y="-187">observation_completed = true</label>
+		</transition>
+		<transition id="id13">
+			<source ref="id1"/>
+			<target ref="id2"/>
+			<label kind="guard" x="-765" y="-419">current_client &lt; MAX_CLIENTS</label>
+			<label kind="assignment" x="-765" y="-399">selected_client = current_client,
+current_notifications = 0,
+t = 0</label>
+		</transition>
+		<transition id="id14">
+			<source ref="id2"/>
+			<target ref="id3"/>
+			<label kind="synchronisation" x="-467" y="-238">observe_start[selected_client]!</label>
+		</transition>
+		<transition id="id15">
+			<source ref="id3"/>
+			<target ref="id4"/>
+			<label kind="guard" x="-170" y="-244">notification_pending[selected_client]</label>
+			<label kind="assignment" x="-170" y="-221">notification_pending[selected_client] = false,
+current_notifications = current_notifications + 1,
+t = 0</label>
+		</transition>
+		<transition id="id16">
+			<source ref="id4"/>
+			<target ref="id10"/>
+		</transition>
+		<transition id="id17">
+			<source ref="id10"/>
+			<target ref="id5"/>
+			<label kind="guard" x="76" y="-544">current_notifications &lt; MAX_NOTIFICATIONS_PER_OBSERVATION</label>
+			<label kind="assignment" x="76" y="-527">ack_sent[selected_client] = ack_sent[selected_client] + 1</label>
+			<label kind="probability" x="76" y="-510">WEIGHT_ACK</label>
+		</transition>
+		<transition id="id18">
+			<source ref="id5"/>
+			<target ref="id3"/>
+			<label kind="synchronisation" x="-348" y="-493">coap_ack[selected_client]!</label>
+			<label kind="assignment" x="-348" y="-473">t = 0</label>
+		</transition>
+		<transition id="id19">
+			<source ref="id10"/>
+			<target ref="id6"/>
+			<label kind="guard" x="255" y="-399">current_notifications &gt;= MAX_NOTIFICATIONS_PER_OBSERVATION</label>
+			<label kind="assignment" x="255" y="-382">ack_sent[selected_client] = 
+ack_sent[selected_client] + 1</label>
+			<label kind="probability" x="255" y="-348">WEIGHT_ACK</label>
+		</transition>
+		<transition id="id20">
+			<source ref="id6"/>
+			<target ref="id8"/>
+			<label kind="synchronisation" x="493" y="-289">coap_ack[selected_client]!</label>
+		</transition>
+		<transition id="id21">
+			<source ref="id10"/>
+			<target ref="id7"/>
+			<label kind="guard" x="238" y="-272">RESET_ENABLED</label>
+			<label kind="assignment" x="238" y="-255">reset_sent[selected_client] = 
+reset_sent[selected_client] + 1</label>
+			<label kind="probability" x="238" y="-238">WEIGHT_RESET</label>
+		</transition>
+		<transition id="id22">
+			<source ref="id7"/>
+			<target ref="id1"/>
+			<label kind="synchronisation" x="748" y="-153">coap_reset[selected_client]!</label>
+			<label kind="assignment" x="748" y="-136">current_client = current_client + 1,
+t = 0</label>
+			<nail x="731" y="-187"/>
+			<nail x="731" y="-76"/>
+			<nail x="-782" y="-85"/>
+		</transition>
+		<transition id="id23">
+			<source ref="id8"/>
+			<target ref="id1"/>
+			<label kind="synchronisation" x="757" y="-266">observe_stop[selected_client]!</label>
+			<label kind="assignment" x="756" y="-246">current_client = current_client + 1,
+t = 0</label>
+			<nail x="731" y="-76"/>
+			<nail x="-782" y="-85"/>
+		</transition>
+	</template>
+	<template>
+		<name x="5" y="5">Client</name>
+		<parameter>const client_id_t id</parameter>
+		<location id="id24" x="-841" y="178">
+			<name x="-851" y="144">S_REGISTERED</name>
+		</location>
+		<location id="id25" x="-541" y="178">
+			<name x="-551" y="144">S_OBSERVING</name>
+			<label kind="exponentialrate" x="-551" y="201">NOTIFICATION_RATE</label>
+		</location>
+		<location id="id26" x="-212" y="178">
+			<name x="-222" y="144">S_NOTIFYING</name>
+			<committed/>
+		</location>
+		<location id="id27" x="195" y="178">
+			<name x="221" y="161">S_WAIT_RESPONSE</name>
+		</location>
+		<location id="id28" x="115" y="58">
+			<name x="51" y="17">S_SEND_NOTIFY</name>
+			<committed/>
+		</location>
+		<branchpoint id="id29" x="45" y="178"/>
+		<init ref="id24"/>
+		<transition id="id30">
+			<source ref="id24"/>
+			<target ref="id25"/>
+			<label kind="synchronisation" x="-931" y="63">observe_start[id]?</label>
+			<label kind="assignment" x="-931" y="83">client_observed[id] = true,
+client_state[id] = CLIENT_STATE_OBSERVING</label>
+		</transition>
+		<transition id="id31">
+			<source ref="id25"/>
+			<target ref="id26"/>
+			<label kind="guard" x="-552" y="68">client_observed[id] &amp;&amp;
+notification_received[id] &lt; MAX_NOTIFICATIONS_PER_OBSERVATION</label>
+			<label kind="assignment" x="-561" y="110">client_state[id] = CLIENT_STATE_NOTIFYING</label>
+		</transition>
+		<transition id="id32">
+			<source ref="id26"/>
+			<target ref="id29"/>
+			<label kind="assignment" x="-382" y="187">notification_sent[id] = notification_sent[id] + 1</label>
+		</transition>
+		<transition id="id33">
+			<source ref="id29"/>
+			<target ref="id28"/>
+			<label kind="probability" x="-59" y="119">WEIGHT_NOTIFY_SUCCESS</label>
+		</transition>
+		<transition id="id34">
+			<source ref="id28"/>
+			<target ref="id27"/>
+			<label kind="assignment" x="144" y="93">notification_pending[id] = true,
+notification_received[id] = notification_received[id] + 1</label>
+		</transition>
+		<transition id="id35">
+			<source ref="id29"/>
+			<target ref="id25"/>
+			<label kind="assignment" x="-391" y="221">notification_lost[id] = notification_lost[id] + 1,
+client_state[id] = CLIENT_STATE_OBSERVING</label>
+			<label kind="probability" x="-382" y="263">WEIGHT_NOTIFY_LOSS</label>
+			<nail x="45" y="258"/>
+			<nail x="-541" y="258"/>
+		</transition>
+		<transition id="id36">
+			<source ref="id27"/>
+			<target ref="id25"/>
+			<label kind="synchronisation" x="-374" y="-51">coap_ack[id]?</label>
+			<label kind="assignment" x="-374" y="-68">client_state[id] = CLIENT_STATE_OBSERVING</label>
+			<nail x="194" y="-19"/>
+			<nail x="-544" y="-17"/>
+		</transition>
+		<transition id="id37">
+			<source ref="id27"/>
+			<target ref="id24"/>
+			<label kind="synchronisation" x="221" y="218">coap_reset[id]?</label>
+			<label kind="assignment" x="221" y="238">reset_received[id] = true,
+client_observed[id] = false,
+client_state[id] = CLIENT_STATE_REGISTERED</label>
+			<nail x="195" y="298"/>
+			<nail x="-841" y="298"/>
+		</transition>
+		<transition id="id38">
+			<source ref="id25"/>
+			<target ref="id24"/>
+			<label kind="synchronisation" x="-841" y="228">observe_stop[id]?</label>
+			<label kind="assignment" x="-841" y="248">client_observed[id] = false,
+client_state[id] = CLIENT_STATE_REGISTERED</label>
+			<nail x="-541" y="298"/>
+			<nail x="-841" y="298"/>
+		</transition>
+	</template>
+	<system>Client0 = Client(0);
+Client1 = Client(1);
+ObservationHandler1 = ObservationHandler();
+
+system Client0, Client1, ObservationHandler1;</system>
+	<queries>
+		<query>
+			<formula>A[] not deadlock</formula>
+			<comment>Deadlock freedom.</comment>
+		</query>
+		<query>
+			<formula>E&lt;&gt; ObservationHandler1.S_COMPLETED</formula>
+			<comment>The observation workflow can complete for all clients.</comment>
+		</query>
+		<query>
+			<formula>E&lt;&gt; notification_received[0] == MAX_NOTIFICATIONS_PER_OBSERVATION and !reset_received[0]</formula>
+			<comment>A long-lived observation can receive multiple notifications before cancellation.</comment>
+		</query>
+		<query>
+			<formula>E&lt;&gt; reset_received[0]</formula>
+			<comment>A CoAP Reset path is reachable.</comment>
+		</query>
+		<query>
+			<formula>A[] forall(c: client_id_t) (reset_received[c] imply !client_observed[c])</formula>
+			<comment>After Reset, the client is no longer observed.</comment>
+		</query>
+		<query>
+			<formula>A[] forall(c: client_id_t) notification_received[c] &lt;= MAX_NOTIFICATIONS_PER_OBSERVATION</formula>
+			<comment>The bounded monitoring cycle caps notification count per client.</comment>
+		</query>
+		<query>
+			<formula>Pr[&lt;=210000; 200] (&lt;&gt; notification_received[0] &gt; 0)</formula>
+			<comment>Probability that client 0 delivers at least one notification.</comment>
+		</query>
+		<query>
+			<formula>Pr[&lt;=210000; 200] (&lt;&gt; notification_received[0] == MAX_NOTIFICATIONS_PER_OBSERVATION)</formula>
+			<comment>Probability that client 0 completes the bounded long-lived observation cycle.</comment>
+		</query>
+		<query>
+			<formula>Pr[&lt;=210000; 200] (&lt;&gt; reset_received[0])</formula>
+			<comment>Probability that client 0 receives a CoAP Reset.</comment>
+		</query>
+		<query>
+			<formula>E[&lt;=210000; 200] (max: notification_received[0])</formula>
+			<comment>Expected maximum notifications received from client 0.</comment>
+		</query>
+		<query>
+			<formula>E[&lt;=210000; 200] (max: notification_lost[0])</formula>
+			<comment>Expected maximum lost notifications from client 0.</comment>
+		</query>
+	</queries>
+</nta>

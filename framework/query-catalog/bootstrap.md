@@ -5,7 +5,27 @@
 Model:
 
 ```text
-framework/generated/bootstrap/Bootstrap_Core.xml
+framework/models/core/Bootstrap_Core.xml
+```
+
+Queries:
+
+| Name | verifyta index | Formula |
+| --- | ---: | --- |
+| `deadlock_freedom` | 0 | `A[] not deadlock` |
+| `both_clients_bootstrap` | 1 | `E<> Client0.S_BOOTSTRAP_DONE and Client1.S_BOOTSTRAP_DONE` |
+| `bootstrap_requires_verified_config` | 2 | `A[] forall(c: client_id_t) (client_bootstrapped[c] imply config_verified[c])` |
+
+All three queries are satisfied in the pure Bootstrap core profile. This profile
+contains only the lifecycle templates and no attacker or DTLS/security
+extensions.
+
+## `bootstrap-protected`
+
+Model:
+
+```text
+framework/models/security/Bootstrap_Protected.xml
 ```
 
 Queries:
@@ -19,14 +39,16 @@ Queries:
 | `tampered_config_rejected` | 4 | `A[] forall(c: client_id_t) (message_tampered[c] imply client_error[c])` |
 | `dtls_blocks_fake_and_tamper` | 5 | `A[] forall(c: client_id_t) (DTLS_ENABLED imply !(fake_config_received[c] or message_tampered[c]))` |
 
-All six queries are satisfied in the current Bootstrap core profile.
+All six queries are satisfied. This is the protected Bootstrap profile: the
+attacker templates and Client branches are present, but `DTLS_ENABLED = true`
+disables the fake/tampered paths.
 
 ## `bootstrap-no-dtls-attack`
 
 Model:
 
 ```text
-framework/generated/bootstrap/Bootstrap_NoDTLS_Attack.xml
+framework/models/security/Bootstrap_NoDTLS_Attack.xml
 ```
 
 Important queries:
@@ -46,7 +68,7 @@ This profile is intended to show attack reachability and safe rejection, not suc
 Model:
 
 ```text
-framework/generated/bootstrap/Bootstrap_SMC.xml
+framework/models/smc/Bootstrap_SMC.xml
 ```
 
 SMC parameters:

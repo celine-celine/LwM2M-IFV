@@ -5,7 +5,7 @@
 Model:
 
 ```text
-framework/generated/industrial/IndustrialPolicy_BindingCleanup.xml
+framework/models/security/IndustrialPolicy_BindingCleanup.xml
 ```
 
 Scenario:

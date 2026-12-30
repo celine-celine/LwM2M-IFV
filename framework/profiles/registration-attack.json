@@ -3,7 +3,7 @@
   "procedure": "registration",
   "lwm2m_version": "1.2",
   "description": "No-DTLS Registration attack profile showing replay detection and DoS throttling during device admission.",
-  "model": "framework/generated/registration/Registration_Attack.xml",
+  "model": "framework/models/security/Registration_Attack.xml",
   "security": {
     "dtls_enabled": false,
     "message_id_freshness": true

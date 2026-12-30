@@ -81,32 +81,32 @@ int current_client = 0;
 		<transition id="id6">
 			<source ref="id0"/>
 			<target ref="id1"/>
-			<label kind="guard" x="-750" y="20">bootstrap_completed[id] &amp;&amp; id == registration_turn</label>
-			<label kind="assignment" x="-750" y="40">client_state[id] = CLIENT_STATE_REGISTERING,
+			<label kind="guard" x="-799" y="-45">bootstrap_completed[id] &amp;&amp; id == registration_turn</label>
+			<label kind="assignment" x="-799" y="-25">client_state[id] = CLIENT_STATE_REGISTERING,
 client_message_id[id] = client_message_id[id] + 1</label>
 		</transition>
 		<transition id="id7">
 			<source ref="id1"/>
 			<target ref="id2"/>
-			<label kind="synchronisation" x="-450" y="50">register_start[id]!</label>
+			<label kind="synchronisation" x="-408" y="102">register_start[id]!</label>
 		</transition>
 		<transition id="id8">
 			<source ref="id2"/>
 			<target ref="id3"/>
-			<label kind="synchronisation" x="-150" y="50">register_objects[id]!</label>
+			<label kind="synchronisation" x="-93" y="110">register_objects[id]!</label>
 		</transition>
 		<transition id="id9">
 			<source ref="id3"/>
 			<target ref="id4"/>
-			<label kind="synchronisation" x="150" y="0">register_ack[id]?</label>
-			<label kind="assignment" x="150" y="20">client_registered[id] = true,
+			<label kind="synchronisation" x="17" y="-54">register_ack[id]?</label>
+			<label kind="assignment" x="17" y="-34">client_registered[id] = true,
 client_state[id] = CLIENT_STATE_REGISTERED</label>
 		</transition>
 		<transition id="id10">
 			<source ref="id3"/>
 			<target ref="id5"/>
-			<label kind="synchronisation" x="150" y="170">register_reject[id]?</label>
-			<label kind="assignment" x="150" y="190">registration_rejected[id] = true,
+			<label kind="synchronisation" x="51" y="141">register_reject[id]?</label>
+			<label kind="assignment" x="51" y="161">registration_rejected[id] = true,
 client_state[id] = CLIENT_STATE_REJECTED</label>
 		</transition>
 		<transition id="id11">
@@ -157,7 +157,7 @@ client_state[id] = CLIENT_STATE_REJECTED</label>
 		<transition id="id21">
 			<source ref="id13"/>
 			<target ref="id14"/>
-			<label kind="assignment" x="-750" y="-320">bootstrap_completed[0] = true,
+			<label kind="assignment" x="-739" y="-688">bootstrap_completed[0] = true,
 bootstrap_completed[1] = true,
 client_state[0] = CLIENT_STATE_BOOTSTRAP_COMPLETE,
 client_state[1] = CLIENT_STATE_BOOTSTRAP_COMPLETE,
@@ -176,32 +176,32 @@ registration_turn = 0</label>
 		<transition id="id22">
 			<source ref="id14"/>
 			<target ref="id20"/>
-			<label kind="guard" x="-510" y="-210">current_client &gt;= MAX_CLIENTS</label>
+			<label kind="guard" x="-459" y="-204">current_client &gt;= MAX_CLIENTS</label>
 		</transition>
 		<transition id="id23">
 			<source ref="id14"/>
 			<target ref="id15"/>
-			<label kind="guard" x="-490" y="-400">current_client &lt; MAX_CLIENTS</label>
+			<label kind="guard" x="-442" y="-408">current_client &lt; MAX_CLIENTS</label>
 		</transition>
 		<transition id="id24">
 			<source ref="id15"/>
 			<target ref="id16"/>
-			<label kind="synchronisation" x="-210" y="-370">register_start[current_client]?</label>
+			<label kind="synchronisation" x="-212" y="-331">register_start[current_client]?</label>
 		</transition>
 		<transition id="id25">
 			<source ref="id16"/>
 			<target ref="id17"/>
-			<label kind="synchronisation" x="70" y="-370">register_objects[current_client]?</label>
-			<label kind="assignment" x="70" y="-350">object_list_received[current_client] = true</label>
+			<label kind="synchronisation" x="76" y="-331">register_objects[current_client]?</label>
+			<label kind="assignment" x="76" y="-311">object_list_received[current_client] = true</label>
 		</transition>
 		<transition id="id26">
 			<source ref="id17"/>
 			<target ref="id18"/>
-			<label kind="guard" x="340" y="-520">(!IDENTITY_BINDING_ENABLED ||
+			<label kind="guard" x="671" y="-518">(!IDENTITY_BINDING_ENABLED ||
 presented_identity_secret[current_client] == provisioned_identity_secret[current_client]) &amp;&amp;
 (!DUPLICATE_ENDPOINT_DETECTION_ENABLED ||
 server_session_owner[endpoint_id[current_client]] == OWNER_NONE)</label>
-			<label kind="assignment" x="340" y="-470">identity_binding_verified[current_client] = true,
+			<label kind="assignment" x="671" y="-433">identity_binding_verified[current_client] = true,
 server_session_owner[endpoint_id[current_client]] = owner_code[current_client],
 server_last_msg_id[current_client] = client_message_id[current_client],
 command_authorized[current_client] = true</label>
@@ -209,11 +209,11 @@ command_authorized[current_client] = true</label>
 		<transition id="id27">
 			<source ref="id17"/>
 			<target ref="id19"/>
-			<label kind="guard" x="340" y="-260">(IDENTITY_BINDING_ENABLED &amp;&amp;
+			<label kind="guard" x="476" y="-195">(IDENTITY_BINDING_ENABLED &amp;&amp;
 presented_identity_secret[current_client] != provisioned_identity_secret[current_client]) ||
 (DUPLICATE_ENDPOINT_DETECTION_ENABLED &amp;&amp;
 server_session_owner[endpoint_id[current_client]] != OWNER_NONE)</label>
-			<label kind="assignment" x="340" y="-210">duplicate_endpoint_detected =
+			<label kind="assignment" x="476" y="-110">duplicate_endpoint_detected =
 server_session_owner[endpoint_id[current_client]] != OWNER_NONE,
 identity_mismatch_detected =
 presented_identity_secret[current_client] != provisioned_identity_secret[current_client],
@@ -224,15 +224,15 @@ command_authorized[current_client] = false</label>
 		<transition id="id28">
 			<source ref="id18"/>
 			<target ref="id14"/>
-			<label kind="synchronisation" x="650" y="-430">register_ack[current_client]!</label>
-			<label kind="assignment" x="650" y="-410">current_client = current_client + 1,
+			<label kind="synchronisation" x="25" y="-496">register_ack[current_client]!</label>
+			<label kind="assignment" x="25" y="-476">current_client = current_client + 1,
 registration_turn = registration_turn + 1</label>
 		</transition>
 		<transition id="id29">
 			<source ref="id19"/>
 			<target ref="id14"/>
-			<label kind="synchronisation" x="650" y="-190">register_reject[current_client]!</label>
-			<label kind="assignment" x="650" y="-170">current_client = current_client + 1,
+			<label kind="synchronisation" x="-68" y="-229">register_reject[current_client]!</label>
+			<label kind="assignment" x="-59" y="-204">current_client = current_client + 1,
 registration_turn = registration_turn + 1</label>
 		</transition>
 		<transition id="id30">

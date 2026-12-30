@@ -3,7 +3,7 @@
   "procedure": "registration",
   "lwm2m_version": "1.2",
   "description": "Deregister / Abnormal Offline Cleanup profile linking explicit deregistration and offline cleanup to server session removal and command authorization.",
-  "model": "framework/generated/registration/Registration_DeregisterOffline.xml",
+  "model": "framework/models/security/Registration_DeregisterOffline.xml",
   "security": {
     "bootstrap_required": true,
     "command_authorization_requires_active_session": true

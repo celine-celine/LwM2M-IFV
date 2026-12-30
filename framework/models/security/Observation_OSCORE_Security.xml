@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.6//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_6.dtd'>
 <nta>
 	<declaration>// 系统规模
@@ -89,7 +89,7 @@ int observation_attempts = 0;</declaration>
 			<name x="525" y="-340">S_WAITING_NOTIFICATION</name>
 		</location>
 		<location id="id4" x="535" y="-476">
-			<name x="525" y="-510">S_STOPPING_OBSERVE</name>
+			<name x="527" y="-510">S_STOPPING_OBSERVE</name>
 		</location>
 		<location id="id5" x="-280" y="-59">
 			<name x="-290" y="-93">S_COMPLETED</name>
@@ -98,10 +98,10 @@ int observation_attempts = 0;</declaration>
 		<transition id="id6">
 			<source ref="id3"/>
 			<target ref="id4"/>
-			<label kind="guard" x="834" y="-467">attack_mode == REPLAY_NOTIFY &amp;&amp;
+			<label kind="guard" x="858" y="-604">attack_mode == REPLAY_NOTIFY &amp;&amp;
 (!oscore_enabled || seq_num[selected_client] == expected_seq[selected_client])</label>
-			<label kind="synchronisation" x="833" y="-450">attacker_to_server_replay[selected_client]?</label>
-			<label kind="assignment" x="833" y="-433">observation_cycle_count = observation_cycle_count + 1,
+			<label kind="synchronisation" x="858" y="-561">attacker_to_server_replay[selected_client]?</label>
+			<label kind="assignment" x="858" y="-544">observation_cycle_count = observation_cycle_count + 1,
 (oscore_enabled ? expected_seq[selected_client] = expected_seq[selected_client] + 1 : 0)</label>
 			<nail x="1011" y="-306"/>
 			<nail x="1011" y="-476"/>
@@ -115,10 +115,10 @@ int observation_attempts = 0;</declaration>
 		<transition id="id8">
 			<source ref="id3"/>
 			<target ref="id4"/>
-			<label kind="guard" x="510" y="-425">attack_mode == TAMPER_NOTIFY &amp;&amp;
+			<label kind="guard" x="663" y="-425">attack_mode == TAMPER_NOTIFY &amp;&amp;
 (!oscore_enabled || seq_num[selected_client] == expected_seq[selected_client])</label>
-			<label kind="synchronisation" x="510" y="-408">attacker_to_server_notify[selected_client]?</label>
-			<label kind="assignment" x="510" y="-391">observation_cycle_count = observation_cycle_count + 1,
+			<label kind="synchronisation" x="663" y="-442">attacker_to_server_notify[selected_client]?</label>
+			<label kind="assignment" x="663" y="-391">observation_cycle_count = observation_cycle_count + 1,
 (oscore_enabled ? expected_seq[selected_client] = expected_seq[selected_client] + 1 : 0)</label>
 			<nail x="790" y="-306"/>
 			<nail x="790" y="-476"/>
@@ -133,10 +133,10 @@ int observation_attempts = 0;</declaration>
 		<transition id="id10">
 			<source ref="id3"/>
 			<target ref="id4"/>
-			<label kind="guard" x="-144" y="-476">attack_mode == NO_ATTACK &amp;&amp;
+			<label kind="guard" x="-238" y="-501">attack_mode == NO_ATTACK &amp;&amp;
 (!oscore_enabled || seq_num[selected_client] == expected_seq[selected_client])</label>
-			<label kind="synchronisation" x="-144" y="-442">notification[selected_client]?</label>
-			<label kind="assignment" x="-144" y="-425">observation_cycle_count = observation_cycle_count + 1,
+			<label kind="synchronisation" x="-238" y="-467">notification[selected_client]?</label>
+			<label kind="assignment" x="-238" y="-450">observation_cycle_count = observation_cycle_count + 1,
 (oscore_enabled ? expected_seq[selected_client] = expected_seq[selected_client] + 1 : 0)</label>
 		</transition>
 		<transition id="id11">
@@ -210,14 +210,14 @@ oscore_attack_blocked = oscore_attack_blocked + 1</label>
 		<transition id="id22">
 			<source ref="id17"/>
 			<target ref="id18"/>
-			<label kind="guard" x="-16" y="-365">replay_delay &gt;= REPLAY_DELAY_MAX &amp;&amp; !oscore_enabled</label>
-			<label kind="synchronisation" x="-16" y="-348">attacker_to_server_replay[target_id]!</label>
+			<label kind="guard" x="-8" y="-314">replay_delay &gt;= REPLAY_DELAY_MAX &amp;&amp; !oscore_enabled</label>
+			<label kind="synchronisation" x="-8" y="-297">attacker_to_server_replay[target_id]!</label>
 		</transition>
 		<transition id="id23">
 			<source ref="id17"/>
 			<target ref="id17"/>
 			<label kind="guard" x="-50" y="-492">replay_delay &lt; REPLAY_DELAY_MAX</label>
-			<label kind="assignment" x="-50" y="-458">replay_delay = replay_delay + 1</label>
+			<label kind="assignment" x="-51" y="-476">replay_delay = replay_delay + 1</label>
 			<nail x="-68" y="-458"/>
 			<nail x="8" y="-458"/>
 		</transition>
@@ -364,8 +364,8 @@ const int DELAY_MAX = 2;</declaration>
 		<transition id="id41">
 			<source ref="id39"/>
 			<target ref="id37"/>
-			<label kind="guard" x="-459" y="-467">oscore_enabled</label>
-			<label kind="assignment" x="-459" y="-450">active = false,
+			<label kind="guard" x="-671" y="-493">oscore_enabled</label>
+			<label kind="assignment" x="-671" y="-476">active = false,
 oscore_attack_blocked = oscore_attack_blocked + 1</label>
 			<nail x="-297" y="-561"/>
 		</transition>
@@ -385,17 +385,17 @@ oscore_attack_blocked = oscore_attack_blocked + 1</label>
 		<transition id="id44">
 			<source ref="id39"/>
 			<target ref="id40"/>
-			<label kind="guard" x="1" y="-365">delay &gt;= DELAY_MAX&amp;&amp; !oscore_enabled</label>
-			<label kind="synchronisation" x="1" y="-348">attacker_to_server_notify[target_id]!</label>
-			<label kind="assignment" x="1" y="-331">notification_tampered[target_id] = true</label>
+			<label kind="guard" x="-1" y="-306">delay &gt;= DELAY_MAX&amp;&amp; !oscore_enabled</label>
+			<label kind="synchronisation" x="0" y="-289">attacker_to_server_notify[target_id]!</label>
+			<label kind="assignment" x="0" y="-272">notification_tampered[target_id] = true</label>
 		</transition>
 		<transition id="id45">
 			<source ref="id39"/>
 			<target ref="id39"/>
-			<label kind="guard" x="-84" y="-446">delay &lt; DELAY_MAX</label>
-			<label kind="assignment" x="-84" y="-412">delay = delay + 1</label>
-			<nail x="-102" y="-493"/>
-			<nail x="76" y="-493"/>
+			<label kind="guard" x="-85" y="-544">delay &lt; DELAY_MAX</label>
+			<label kind="assignment" x="-76" y="-518">delay = delay + 1</label>
+			<nail x="-102" y="-467"/>
+			<nail x="59" y="-467"/>
 		</transition>
 		<transition id="id46">
 			<source ref="id38"/>
@@ -405,9 +405,9 @@ oscore_attack_blocked = oscore_attack_blocked + 1</label>
 		<transition id="id47">
 			<source ref="id37"/>
 			<target ref="id38"/>
-			<label kind="guard" x="-619" y="-365">attack_mode == TAMPER_NOTIFY &amp;&amp; !active</label>
-			<label kind="synchronisation" x="-619" y="-348">client_to_attacker_notify[target_id]?</label>
-			<label kind="assignment" x="-619" y="-331">active = true</label>
+			<label kind="guard" x="-629" y="-306">attack_mode == TAMPER_NOTIFY &amp;&amp; !active</label>
+			<label kind="synchronisation" x="-629" y="-289">client_to_attacker_notify[target_id]?</label>
+			<label kind="assignment" x="-629" y="-272">active = true</label>
 		</transition>
 	</template>
 	<system>Client1 = Client(0);

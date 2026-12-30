@@ -3,7 +3,7 @@
   "procedure": "registration",
   "lwm2m_version": "1.2",
   "description": "SMC Registration reliability profile with DTLS delay, registration/object-list loss, timeout, retransmission, and an admission deadline.",
-  "model": "framework/generated/registration/Registration_SMC.xml",
+  "model": "framework/models/smc/Registration_SMC.xml",
   "security": {
     "dtls_enabled": true,
     "dtls_delay": 50

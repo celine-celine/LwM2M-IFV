@@ -74,26 +74,26 @@ int[0, MAX_UPDATES] update_count[MAX_CLIENTS];
 		<transition id="id8">
 			<source ref="id0"/>
 			<target ref="id1"/>
-			<label kind="guard" x="-750" y="20">bootstrap_completed[id]</label>
-			<label kind="assignment" x="-750" y="40">client_state[id] = CLIENT_STATE_REGISTERING,
+			<label kind="guard" x="-756" y="-37">bootstrap_completed[id]</label>
+			<label kind="assignment" x="-756" y="-17">client_state[id] = CLIENT_STATE_REGISTERING,
 client_message_id[id] = client_message_id[id] + 1,
 t = 0</label>
 		</transition>
 		<transition id="id9">
 			<source ref="id1"/>
 			<target ref="id2"/>
-			<label kind="synchronisation" x="-490" y="50">register_start[id]!</label>
+			<label kind="synchronisation" x="-450" y="102">register_start[id]!</label>
 		</transition>
 		<transition id="id10">
 			<source ref="id2"/>
 			<target ref="id3"/>
-			<label kind="synchronisation" x="-230" y="50">register_objects[id]!</label>
+			<label kind="synchronisation" x="-212" y="102">register_objects[id]!</label>
 		</transition>
 		<transition id="id11">
 			<source ref="id3"/>
 			<target ref="id4"/>
-			<label kind="synchronisation" x="30" y="0">register_ack[id]?</label>
-			<label kind="assignment" x="30" y="20">registration_ack_received[id] = true,
+			<label kind="synchronisation" x="-136" y="-88">register_ack[id]?</label>
+			<label kind="assignment" x="-136" y="-68">registration_ack_received[id] = true,
 client_registered[id] = true,
 client_state[id] = CLIENT_STATE_REGISTERED,
 t = 0</label>
@@ -101,31 +101,32 @@ t = 0</label>
 		<transition id="id12">
 			<source ref="id4"/>
 			<target ref="id5"/>
-			<label kind="guard" x="310" y="-90">t &gt;= UPDATE_EARLY &amp;&amp; t &lt; LIFETIME &amp;&amp;
+			<label kind="guard" x="306" y="-167">t &gt;= UPDATE_EARLY &amp;&amp; t &lt; LIFETIME &amp;&amp;
 update_count[id] &lt; MAX_UPDATES &amp;&amp; !lifetime_expired[id]</label>
-			<label kind="assignment" x="310" y="-50">client_state[id] = CLIENT_STATE_UPDATING,
+			<label kind="assignment" x="306" y="-127">client_state[id] = CLIENT_STATE_UPDATING,
 client_message_id[id] = client_message_id[id] + 1</label>
 		</transition>
 		<transition id="id13">
 			<source ref="id5"/>
 			<target ref="id6"/>
-			<label kind="synchronisation" x="590" y="-30">update_start[id]!</label>
+			<label kind="synchronisation" x="629" y="-17">update_start[id]!</label>
 		</transition>
 		<transition id="id14">
 			<source ref="id6"/>
 			<target ref="id4"/>
-			<label kind="synchronisation" x="610" y="40">update_ack[id]?</label>
-			<label kind="assignment" x="610" y="60">update_ack_received[id] = true,
+			<label kind="synchronisation" x="875" y="39">update_ack[id]?</label>
+			<label kind="assignment" x="875" y="59">update_ack_received[id] = true,
 lifetime_renewed[id] = true,
 client_state[id] = CLIENT_STATE_REGISTERED,
 update_count[id] = update_count[id] + 1,
 t = 0</label>
+			<nail x="841" y="102"/>
 		</transition>
 		<transition id="id15">
 			<source ref="id4"/>
 			<target ref="id7"/>
-			<label kind="guard" x="310" y="150">lifetime_expired[id]</label>
-			<label kind="assignment" x="310" y="170">client_registered[id] = false,
+			<label kind="guard" x="127" y="107">lifetime_expired[id]</label>
+			<label kind="assignment" x="127" y="127">client_registered[id] = false,
 client_state[id] = CLIENT_STATE_EXPIRED</label>
 		</transition>
 		<transition id="id16">
@@ -159,7 +160,7 @@ client_state[id] = CLIENT_STATE_EXPIRED</label>
 		</location>
 		<location id="id22" x="580" y="-320">
 			<name x="540" y="-354">S_ACTIVE</name>
-			<label kind="invariant" x="540" y="-300">lt &lt;= LIFETIME</label>
+			<label kind="invariant" x="612" y="-314">lt &lt;= LIFETIME</label>
 		</location>
 		<location id="id23" x="840" y="-420">
 			<name x="780" y="-454">S_VALIDATE_UPDATE</name>
@@ -182,13 +183,13 @@ client_state[id] = CLIENT_STATE_BOOTSTRAP_COMPLETE</label>
 		<transition id="id27">
 			<source ref="id18"/>
 			<target ref="id19"/>
-			<label kind="synchronisation" x="-490" y="-350">register_start[id]?</label>
+			<label kind="synchronisation" x="-450" y="-314">register_start[id]?</label>
 		</transition>
 		<transition id="id28">
 			<source ref="id19"/>
 			<target ref="id20"/>
-			<label kind="synchronisation" x="-230" y="-350">register_objects[id]?</label>
-			<label kind="assignment" x="-230" y="-330">object_list_received[id] = true</label>
+			<label kind="synchronisation" x="-229" y="-306">register_objects[id]?</label>
+			<label kind="assignment" x="-229" y="-286">object_list_received[id] = true</label>
 		</transition>
 		<transition id="id29">
 			<source ref="id20"/>
@@ -199,17 +200,17 @@ client_state[id] = CLIENT_STATE_BOOTSTRAP_COMPLETE</label>
 		<transition id="id30">
 			<source ref="id21"/>
 			<target ref="id22"/>
-			<label kind="synchronisation" x="310" y="-350">register_ack[id]!</label>
-			<label kind="assignment" x="310" y="-330">server_session_active[id] = true,
+			<label kind="synchronisation" x="255" y="-300">register_ack[id]!</label>
+			<label kind="assignment" x="255" y="-280">server_session_active[id] = true,
 command_authorized[id] = true,
 lt = 0</label>
 		</transition>
 		<transition id="id31">
 			<source ref="id22"/>
 			<target ref="id23"/>
-			<label kind="guard" x="590" y="-430">lt &lt; LIFETIME</label>
-			<label kind="synchronisation" x="590" y="-410">update_start[id]?</label>
-			<label kind="assignment" x="590" y="-390">update_request_received[id] = true</label>
+			<label kind="guard" x="484" y="-462">lt &lt; LIFETIME</label>
+			<label kind="synchronisation" x="484" y="-442">update_start[id]?</label>
+			<label kind="assignment" x="484" y="-422">update_request_received[id] = true</label>
 		</transition>
 		<transition id="id32">
 			<source ref="id23"/>
@@ -220,16 +221,16 @@ lt = 0</label>
 		<transition id="id33">
 			<source ref="id24"/>
 			<target ref="id22"/>
-			<label kind="synchronisation" x="1110" y="-350">update_ack[id]!</label>
-			<label kind="assignment" x="1110" y="-330">server_session_active[id] = true,
+			<label kind="synchronisation" x="943" y="-351">update_ack[id]!</label>
+			<label kind="assignment" x="943" y="-331">server_session_active[id] = true,
 command_authorized[id] = true,
 lt = 0</label>
 		</transition>
 		<transition id="id34">
 			<source ref="id22"/>
 			<target ref="id25"/>
-			<label kind="guard" x="590" y="-210">lt &gt;= LIFETIME</label>
-			<label kind="assignment" x="590" y="-190">lifetime_expired[id] = true,
+			<label kind="guard" x="497" y="-210">lt &gt;= LIFETIME</label>
+			<label kind="assignment" x="493" y="-195">lifetime_expired[id] = true,
 server_session_active[id] = false,
 command_authorized[id] = false,
 update_ack_received[id] = false</label>

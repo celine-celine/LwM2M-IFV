@@ -3,7 +3,7 @@
 <nta>
 	<declaration>// Bootstrap no-DTLS attack profile model.
 // The model abstracts LwM2M Bootstrap as:
-// Client request -> credential/config provisioning -> client-side config verification.
+// Client request -&gt; credential/config provisioning -&gt; client-side config verification.
 
 const int MAX_CLIENTS = 2;
 typedef int[0, MAX_CLIENTS-1] client_id_t;
@@ -50,8 +50,8 @@ int bootstrap_completed_count = 0;
 		<location id="id2" x="-300" y="-340">
 			<name x="-360" y="-374">S_WAIT_REQUEST</name>
 		</location>
-		<location id="id3" x="-20" y="-340">
-			<name x="-80" y="-374">S_SEND_CONFIG</name>
+		<location id="id3" x="76" y="-340">
+			<name x="16" y="-374">S_SEND_CONFIG</name>
 			<committed/>
 		</location>
 		<location id="id4" x="-560" y="-100">
@@ -66,7 +66,7 @@ int bootstrap_completed_count = 0;
 		<transition id="id6">
 			<source ref="id1"/>
 			<target ref="id4"/>
-			<label kind="guard" x="-570" y="-210">current_client &gt;= MAX_CLIENTS</label>
+			<label kind="guard" x="-841" y="-187">current_client &gt;= MAX_CLIENTS</label>
 		</transition>
 		<transition id="id7">
 			<source ref="id1"/>
@@ -76,23 +76,25 @@ int bootstrap_completed_count = 0;
 		<transition id="id8">
 			<source ref="id2"/>
 			<target ref="id3"/>
-			<label kind="synchronisation" x="-290" y="-370">bootstrap_request[current_client]?</label>
-			<label kind="assignment" x="-290" y="-350">dtls_established[current_client] = DTLS_ENABLED</label>
+			<label kind="synchronisation" x="-272" y="-433">bootstrap_request[current_client]?</label>
+			<label kind="assignment" x="-272" y="-408">dtls_established[current_client] = DTLS_ENABLED</label>
 		</transition>
 		<transition id="id9">
 			<source ref="id3"/>
 			<target ref="id1"/>
-			<label kind="guard" x="-10" y="-390">!ATTACK_PROFILE</label>
-			<label kind="synchronisation" x="-10" y="-370">bootstrap_config[current_client]!</label>
-			<label kind="assignment" x="-10" y="-350">current_client = current_client + 1</label>
-		</transition>
-		<transition id="id32">
-			<source ref="id3"/>
-			<target ref="id1"/>
-			<label kind="guard" x="-10" y="-300">ATTACK_PROFILE</label>
-			<label kind="assignment" x="-10" y="-280">current_client = current_client + 1</label>
+			<label kind="guard" x="-389" y="-131">!ATTACK_PROFILE</label>
+			<label kind="synchronisation" x="-391" y="-110">bootstrap_config[current_client]!</label>
+			<label kind="assignment" x="-391" y="-90">current_client = current_client + 1</label>
+			<nail x="-306" y="-144"/>
 		</transition>
 		<transition id="id10">
+			<source ref="id3"/>
+			<target ref="id1"/>
+			<label kind="guard" x="-416" y="-289">ATTACK_PROFILE</label>
+			<label kind="assignment" x="-416" y="-272">current_client = current_client + 1</label>
+			<nail x="-297" y="-289"/>
+		</transition>
+		<transition id="id11">
 			<source ref="id4"/>
 			<target ref="id4"/>
 			<nail x="-620" y="-40"/>
@@ -102,124 +104,128 @@ int bootstrap_completed_count = 0;
 	<template>
 		<name x="5" y="5">Client</name>
 		<parameter>const client_id_t id</parameter>
-		<location id="id11" x="-820" y="120">
-			<name x="-830" y="86">S_INIT</name>
+		<location id="id12" x="-1020" y="119">
+			<name x="-1030" y="85">S_INIT</name>
 		</location>
-		<location id="id12" x="-540" y="120">
-			<name x="-580" y="86">S_BOOTSTRAPPING</name>
+		<location id="id13" x="-676" y="120">
+			<name x="-716" y="86">S_BOOTSTRAPPING</name>
 		</location>
-		<location id="id13" x="-220" y="120">
+		<location id="id14" x="-220" y="120">
 			<name x="-260" y="86">S_VERIFY_CONFIG</name>
 			<committed/>
 		</location>
-		<location id="id14" x="100" y="40">
-			<name x="90" y="6">S_BOOTSTRAP_DONE</name>
+		<location id="id15" x="391" y="41">
+			<name x="381" y="7">S_BOOTSTRAP_DONE</name>
 		</location>
-		<location id="id15" x="100" y="220">
-			<name x="90" y="186">S_ERROR</name>
+		<location id="id16" x="391" y="221">
+			<name x="381" y="187">S_ERROR</name>
 		</location>
-		<init ref="id11"/>
-		<transition id="id16">
-			<source ref="id11"/>
-			<target ref="id12"/>
-			<label kind="synchronisation" x="-800" y="90">bootstrap_request[id]!</label>
-			<label kind="assignment" x="-800" y="110">client_state[id] = CLIENT_STATE_BOOTSTRAPPING</label>
-		</transition>
+		<init ref="id12"/>
 		<transition id="id17">
 			<source ref="id12"/>
 			<target ref="id13"/>
-			<label kind="synchronisation" x="-520" y="70">bootstrap_config[id]?</label>
-			<label kind="assignment" x="-520" y="90">received_config[id] = NORMAL_CONFIG</label>
+			<label kind="synchronisation" x="-1037" y="25">bootstrap_request[id]!</label>
+			<label kind="assignment" x="-1038" y="42">client_state[id] = CLIENT_STATE_BOOTSTRAPPING</label>
 		</transition>
 		<transition id="id18">
-			<source ref="id12"/>
-			<target ref="id13"/>
-			<label kind="guard" x="-520" y="170">!DTLS_ENABLED</label>
-			<label kind="synchronisation" x="-520" y="190">fake_bs_config[id]?</label>
-			<label kind="assignment" x="-520" y="210">received_config[id] = FAKE_CONFIG,
-fake_config_received[id] = true</label>
+			<source ref="id13"/>
+			<target ref="id14"/>
+			<label kind="synchronisation" x="-527" y="286">bootstrap_config[id]?</label>
+			<label kind="assignment" x="-527" y="306">received_config[id] = NORMAL_CONFIG</label>
+			<nail x="-425" y="281"/>
 		</transition>
 		<transition id="id19">
-			<source ref="id12"/>
-			<target ref="id13"/>
-			<label kind="guard" x="-520" y="280">!DTLS_ENABLED</label>
-			<label kind="synchronisation" x="-520" y="300">mitm_tampered_config[id]?</label>
-			<label kind="assignment" x="-520" y="320">received_config[id] = TAMPERED_CONFIG,
-message_tampered[id] = true</label>
+			<source ref="id13"/>
+			<target ref="id14"/>
+			<label kind="guard" x="-571" y="-110">!DTLS_ENABLED</label>
+			<label kind="synchronisation" x="-571" y="-90">fake_bs_config[id]?</label>
+			<label kind="assignment" x="-569" y="-68">received_config[id] = FAKE_CONFIG,
+fake_config_received[id] = true</label>
+			<nail x="-442" y="-17"/>
 		</transition>
 		<transition id="id20">
 			<source ref="id13"/>
 			<target ref="id14"/>
-			<label kind="guard" x="-170" y="40">received_config[id] == NORMAL_CONFIG</label>
-			<label kind="assignment" x="-170" y="60">config_verified[id] = true,
+			<label kind="guard" x="-569" y="76">!DTLS_ENABLED</label>
+			<label kind="synchronisation" x="-569" y="93">mitm_tampered_config[id]?</label>
+			<label kind="assignment" x="-578" y="127">received_config[id] = TAMPERED_CONFIG,
+message_tampered[id] = true</label>
+		</transition>
+		<transition id="id21">
+			<source ref="id14"/>
+			<target ref="id15"/>
+			<label kind="guard" x="-136" y="-139">received_config[id] == NORMAL_CONFIG</label>
+			<label kind="assignment" x="-136" y="-119">config_verified[id] = true,
 client_bootstrapped[id] = true,
 client_state[id] = CLIENT_STATE_BOOTSTRAP_COMPLETE,
 bootstrap_completed_count = bootstrap_completed_count + 1</label>
 		</transition>
-		<transition id="id21">
-			<source ref="id13"/>
-			<target ref="id15"/>
-			<label kind="guard" x="-170" y="220">received_config[id] != NORMAL_CONFIG</label>
-			<label kind="assignment" x="-170" y="240">client_error[id] = true,
-client_state[id] = CLIENT_STATE_ERROR</label>
-		</transition>
 		<transition id="id22">
 			<source ref="id14"/>
-			<target ref="id14"/>
-			<nail x="40" y="-20"/>
-			<nail x="160" y="-20"/>
+			<target ref="id16"/>
+			<label kind="guard" x="0" y="294">received_config[id] != NORMAL_CONFIG</label>
+			<label kind="assignment" x="0" y="314">client_error[id] = true,
+client_state[id] = CLIENT_STATE_ERROR</label>
 		</transition>
 		<transition id="id23">
 			<source ref="id15"/>
 			<target ref="id15"/>
-			<nail x="40" y="280"/>
-			<nail x="160" y="280"/>
+			<nail x="331" y="-19"/>
+			<nail x="451" y="-19"/>
+		</transition>
+		<transition id="id24">
+			<source ref="id16"/>
+			<target ref="id16"/>
+			<nail x="331" y="281"/>
+			<nail x="451" y="281"/>
 		</transition>
 	</template>
 	<template>
 		<name x="5" y="5">FakeBootstrapServer</name>
 		<parameter>const client_id_t target_id</parameter>
-		<location id="id24" x="-360" y="460">
-			<name x="-370" y="426">S_IDLE</name>
+		<location id="id25" x="-595" y="459">
+			<name x="-605" y="425">S_IDLE</name>
 		</location>
-		<location id="id25" x="-80" y="460">
+		<location id="id26" x="-80" y="460">
 			<name x="-90" y="426">S_SEND_FAKE_CONFIG</name>
 			<committed/>
 		</location>
-		<init ref="id24"/>
-		<transition id="id26">
-			<source ref="id24"/>
-			<target ref="id25"/>
-			<label kind="guard" x="-350" y="410">FAKE_BS_ENABLED &amp;&amp; !DTLS_ENABLED &amp;&amp;
-client_state[target_id] == CLIENT_STATE_BOOTSTRAPPING</label>
-		</transition>
+		<init ref="id25"/>
 		<transition id="id27">
 			<source ref="id25"/>
-			<target ref="id24"/>
-			<label kind="synchronisation" x="-70" y="430">fake_bs_config[target_id]!</label>
+			<target ref="id26"/>
+			<label kind="guard" x="-527" y="348">FAKE_BS_ENABLED &amp;&amp; !DTLS_ENABLED &amp;&amp;
+client_state[target_id] == CLIENT_STATE_BOOTSTRAPPING</label>
+		</transition>
+		<transition id="id28">
+			<source ref="id26"/>
+			<target ref="id25"/>
+			<label kind="synchronisation" x="-459" y="586">fake_bs_config[target_id]!</label>
+			<nail x="-348" y="561"/>
 		</transition>
 	</template>
 	<template>
 		<name x="5" y="5">MitmTamper</name>
 		<parameter>const client_id_t target_id</parameter>
-		<location id="id28" x="260" y="460">
-			<name x="250" y="426">S_IDLE</name>
+		<location id="id29" x="102" y="459">
+			<name x="92" y="425">S_IDLE</name>
 		</location>
-		<location id="id29" x="540" y="460">
+		<location id="id30" x="540" y="460">
 			<name x="530" y="426">S_SEND_TAMPERED_CONFIG</name>
 			<committed/>
 		</location>
-		<init ref="id28"/>
-		<transition id="id30">
-			<source ref="id28"/>
-			<target ref="id29"/>
-			<label kind="guard" x="270" y="410">MITM_ENABLED &amp;&amp; !DTLS_ENABLED &amp;&amp;
-client_state[target_id] == CLIENT_STATE_BOOTSTRAPPING</label>
-		</transition>
+		<init ref="id29"/>
 		<transition id="id31">
 			<source ref="id29"/>
-			<target ref="id28"/>
-			<label kind="synchronisation" x="550" y="430">mitm_tampered_config[target_id]!</label>
+			<target ref="id30"/>
+			<label kind="guard" x="127" y="357">MITM_ENABLED &amp;&amp; !DTLS_ENABLED &amp;&amp;
+client_state[target_id] == CLIENT_STATE_BOOTSTRAPPING</label>
+		</transition>
+		<transition id="id32">
+			<source ref="id30"/>
+			<target ref="id29"/>
+			<label kind="synchronisation" x="204" y="595">mitm_tampered_config[target_id]!</label>
+			<nail x="297" y="569"/>
 		</transition>
 	</template>
 	<system>Client0 = Client(0);
@@ -267,5 +273,6 @@ system Client0, Client1, BootstrapServer1, FakeBS0, FakeBS1, Mitm0, Mitm1;</syst
 		<query>
 			<formula>A[] forall(c: client_id_t) (client_bootstrapped[c] imply received_config[c] == NORMAL_CONFIG)</formula>
 			<comment>Even without DTLS, only valid configuration can lead to successful bootstrap.</comment>
-		</query>	</queries>
+		</query>
+	</queries>
 </nta>

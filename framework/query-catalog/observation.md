@@ -1,4 +1,4 @@
-﻿# Observation Query Catalog
+# Observation Query Catalog
 
 This catalog records the intended query names for the profile-driven Observation slice.
 
@@ -9,7 +9,7 @@ This catalog records the intended query names for the profile-driven Observation
 Model:
 
 ```text
-framework/generated/observation/Observation_OSCORE_Security.xml
+framework/models/security/Observation_OSCORE_Security.xml
 ```
 
 Queries:
@@ -22,12 +22,34 @@ Queries:
 | `oscore_blocks_replay` | 3 | `A[] (oscore_enabled imply replay_count == 0)` |
 
 This generated profile preserves the automata of `Oscore_Observation.xml` and replaces only its legacy query block with a verifier-accessible query set.
+### `observation-core`
+
+Model:
+
+```text
+framework/models/core/Observation_Core.xml
+```
+
+Queries:
+
+| Name | verifyta index | Formula |
+| --- | ---: | --- |
+| `deadlock_freedom` | 0 | `A[] not deadlock` |
+| `workflow_completion` | 1 | `E<> ObservationHandler1.S_COMPLETED` |
+| `bounded_notifications_received` | 2 | `E<> notification_received[0] == MAX_NOTIFICATIONS_PER_OBSERVATION` |
+| `client_observed_reachable` | 3 | `E<> client_observed[0]` |
+| `bounded_notification_count` | 4 | `A[] forall(c: client_id_t) notification_received[c] <= MAX_NOTIFICATIONS_PER_OBSERVATION` |
+
+This is the standalone Observation phase core: a bounded Observe relation with
+multiple Notify/ACK exchanges and server-side cancellation. Reset, OSCORE,
+attacker, and stochastic behavior are added by the Observation profiles.
+
 ### `observation-long-lived-reset`
 
 Model:
 
 ```text
-framework/generated/observation/Observation_LongLived_Reset.xml
+framework/models/security/Observation_LongLived_Reset.xml
 ```
 
 Queries:
@@ -52,7 +74,7 @@ Protocol improvement:
 Model:
 
 ```text
-framework/generated/observation/Observation_LongLived_Reset_SMC.xml
+framework/models/smc/Observation_LongLived_Reset_SMC.xml
 ```
 
 SMC parameters:
@@ -92,7 +114,7 @@ Initial SMC baseline:
 Model:
 
 ```text
-LwM2M Models/Level 3/Observation/Smc_Observation_Non_Non.xml
+framework/models/smc/Smc_Observation_Non_Non.xml
 ```
 
 Queries:
@@ -109,7 +131,7 @@ Queries:
 Model:
 
 ```text
-LwM2M Models/Level 3/Observation/Smc_Observation_OSCORE_Non.xml
+framework/models/smc/Smc_Observation_OSCORE_Non.xml
 ```
 
 Queries:
@@ -124,7 +146,7 @@ Queries:
 Model:
 
 ```text
-LwM2M Models/Level 3/Observation/Smc_Observation_OSCORE_Retransmisssion.xml
+framework/models/smc/Smc_Observation_OSCORE_Retransmission.xml
 ```
 
 Queries:

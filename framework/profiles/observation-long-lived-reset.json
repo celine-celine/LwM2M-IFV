@@ -3,7 +3,7 @@
   "procedure": "observation",
   "lwm2m_version": "1.2",
   "description": "Improved Observation flow with a long-lived Observe relation, multiple Notify messages, and abstract CoAP ACK/Reset handling.",
-  "model": "framework/generated/observation/Observation_LongLived_Reset.xml",
+  "model": "framework/models/security/Observation_LongLived_Reset.xml",
   "flow_adjustments": {
     "long_lived_observe_relation": true,
     "notify_does_not_immediately_stop_observation": true,

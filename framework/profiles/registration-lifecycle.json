@@ -3,7 +3,7 @@
   "procedure": "registration",
   "lwm2m_version": "1.2",
   "description": "Registration lifecycle profile with Update-based lifetime renewal and server-side expiration of stale registrations.",
-  "model": "framework/generated/registration/Registration_Lifecycle.xml",
+  "model": "framework/models/security/Registration_Lifecycle.xml",
   "security": {
     "bootstrap_required": true,
     "message_id_freshness": true

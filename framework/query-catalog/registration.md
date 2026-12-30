@@ -5,7 +5,7 @@
 Model:
 
 ```text
-framework/generated/registration/Registration_Core.xml
+framework/models/core/Registration_Core.xml
 ```
 
 Queries:
@@ -25,7 +25,7 @@ All five queries are satisfied in the current Registration core profile.
 Model:
 
 ```text
-framework/generated/registration/Registration_Attack.xml
+framework/models/security/Registration_Attack.xml
 ```
 
 Queries:
@@ -45,7 +45,7 @@ All five queries are satisfied in the current attack profile.
 Model:
 
 ```text
-framework/generated/registration/Registration_SMC.xml
+framework/models/smc/Registration_SMC.xml
 ```
 
 SMC parameters:
@@ -84,7 +84,7 @@ Initial SMC baseline:
 Model:
 
 ```text
-framework/generated/registration/Registration_Lifecycle.xml
+framework/models/security/Registration_Lifecycle.xml
 ```
 
 Lifecycle parameters:
@@ -114,7 +114,7 @@ All seven queries are satisfied in the current lifecycle profile.
 Model:
 
 ```text
-framework/generated/registration/Registration_BootstrapBinding.xml
+framework/models/security/Registration_BootstrapBinding.xml
 ```
 
 Binding constants:
@@ -146,7 +146,7 @@ All seven queries are satisfied in the current Bootstrap-to-Registration binding
 Model:
 
 ```text
-framework/generated/registration/Registration_IdentityBinding.xml
+framework/models/security/Registration_IdentityBinding.xml
 ```
 
 Identity-binding constants:
@@ -179,7 +179,7 @@ All eight queries are satisfied in the current identity-binding profile.
 Model:
 
 ```text
-framework/generated/registration/Registration_DeregisterOffline.xml
+framework/models/security/Registration_DeregisterOffline.xml
 ```
 
 Cleanup constants:

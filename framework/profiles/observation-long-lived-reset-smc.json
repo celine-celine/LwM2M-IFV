@@ -3,8 +3,8 @@
   "procedure": "observation",
   "lwm2m_version": "1.2",
   "description": "SMC version of the improved long-lived Observation flow with stochastic Notify generation, packet loss, ACK, and Reset.",
-  "model": "framework/generated/observation/Observation_LongLived_Reset_SMC.xml",
-  "source_model": "framework/generated/observation/Observation_LongLived_Reset.xml",
+  "model": "framework/models/smc/Observation_LongLived_Reset_SMC.xml",
+  "source_model": "framework/models/security/Observation_LongLived_Reset.xml",
   "flow_adjustments": {
     "long_lived_observe_relation": true,
     "notify_does_not_immediately_stop_observation": true,

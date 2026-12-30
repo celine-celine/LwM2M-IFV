@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE nta PUBLIC '-//Uppaal Team//DTD Flat System 1.6//EN' 'http://www.it.uu.se/research/group/darts/uppaal/flat-1_6.dtd'>
+<nta>
+	<declaration>// Bootstrap core profile model.
+// The model abstracts LwM2M Bootstrap as:
+// Client request -&gt; credential/config provisioning -&gt; client-side config verification.
+
+const int MAX_CLIENTS = 2;
+typedef int[0, MAX_CLIENTS-1] client_id_t;
+
+const int CLIENT_STATE_INIT = 0;
+const int CLIENT_STATE_BOOTSTRAPPING = 1;
+const int CLIENT_STATE_BOOTSTRAP_COMPLETE = 2;
+const int CLIENT_STATE_ERROR = 12;
+
+const int NORMAL_CONFIG = 100;
+
+
+chan bootstrap_request[MAX_CLIENTS];
+chan bootstrap_config[MAX_CLIENTS];
+
+int client_state[MAX_CLIENTS];
+bool client_bootstrapped[MAX_CLIENTS];
+bool client_error[MAX_CLIENTS];
+bool config_verified[MAX_CLIENTS];
+int received_config[MAX_CLIENTS];
+int bootstrap_completed_count = 0;
+</declaration>
+	<template>
+		<name x="5" y="5">BootstrapServer</name>
+		<declaration>int current_client = 0;</declaration>
+		<location id="id0" x="-820" y="-340">
+			<name x="-830" y="-374">S_IDLE</name>
+		</location>
+		<location id="id1" x="-560" y="-340">
+			<name x="-620" y="-374">S_SELECT_CLIENT</name>
+			<committed/>
+		</location>
+		<location id="id2" x="-306" y="-425">
+			<name x="-366" y="-459">S_WAIT_REQUEST</name>
+		</location>
+		<location id="id3" x="-20" y="-340">
+			<name x="-80" y="-374">S_SEND_CONFIG</name>
+			<committed/>
+		</location>
+		<location id="id4" x="-560" y="-100">
+			<name x="-570" y="-134">S_ALL_COMPLETE</name>
+		</location>
+		<init ref="id0"/>
+		<transition id="id5">
+			<source ref="id0"/>
+			<target ref="id1"/>
+			<label kind="assignment" x="-810" y="-320">current_client = 0</label>
+		</transition>
+		<transition id="id6">
+			<source ref="id1"/>
+			<target ref="id4"/>
+			<label kind="guard" x="-535" y="-212">current_client &gt;= MAX_CLIENTS</label>
+		</transition>
+		<transition id="id7">
+			<source ref="id1"/>
+			<target ref="id2"/>
+			<label kind="guard" x="-586" y="-416">current_client &lt; MAX_CLIENTS</label>
+		</transition>
+		<transition id="id8">
+			<source ref="id2"/>
+			<target ref="id3"/>
+			<label kind="synchronisation" x="-221" y="-459">bootstrap_request[current_client]?</label>
+		</transition>
+		<transition id="id9">
+			<source ref="id3"/>
+			<target ref="id1"/>
+			<label kind="synchronisation" x="-493" y="-306">bootstrap_config[current_client]!</label>
+			<label kind="assignment" x="-493" y="-289">current_client = current_client + 1</label>
+		</transition>
+		<transition id="id10">
+			<source ref="id4"/>
+			<target ref="id4"/>
+			<nail x="-620" y="-40"/>
+			<nail x="-500" y="-40"/>
+		</transition>
+	</template>
+	<template>
+		<name x="5" y="5">Client</name>
+		<parameter>const client_id_t id</parameter>
+		<location id="id11" x="-892" y="119">
+			<name x="-902" y="85">S_INIT</name>
+		</location>
+		<location id="id12" x="-612" y="119">
+			<name x="-667" y="84">S_BOOTSTRAPPING</name>
+		</location>
+		<location id="id13" x="-220" y="120">
+			<name x="-246" y="76">S_VERIFY_CONFIG</name>
+			<committed/>
+		</location>
+		<location id="id14" x="229" y="41">
+			<name x="219" y="7">S_BOOTSTRAP_DONE</name>
+		</location>
+		<location id="id15" x="229" y="221">
+			<name x="219" y="187">S_ERROR</name>
+		</location>
+		<init ref="id11"/>
+		<transition id="id16">
+			<source ref="id11"/>
+			<target ref="id12"/>
+			<label kind="synchronisation" x="-939" y="26">bootstrap_request[id]!</label>
+			<label kind="assignment" x="-943" y="42">client_state[id] = CLIENT_STATE_BOOTSTRAPPING</label>
+		</transition>
+		<transition id="id17">
+			<source ref="id12"/>
+			<target ref="id13"/>
+			<label kind="synchronisation" x="-578" y="119">bootstrap_config[id]?</label>
+			<label kind="assignment" x="-569" y="136">received_config[id] = NORMAL_CONFIG</label>
+		</transition>
+		<transition id="id20">
+			<source ref="id13"/>
+			<target ref="id14"/>
+			<label kind="guard" x="-212" y="-130">received_config[id] == NORMAL_CONFIG</label>
+			<label kind="assignment" x="-212" y="-110">config_verified[id] = true,
+client_bootstrapped[id] = true,
+client_state[id] = CLIENT_STATE_BOOTSTRAP_COMPLETE,
+bootstrap_completed_count = bootstrap_completed_count + 1</label>
+		</transition>
+		<transition id="id21">
+			<source ref="id13"/>
+			<target ref="id15"/>
+			<label kind="guard" x="-178" y="211">received_config[id] != NORMAL_CONFIG</label>
+			<label kind="assignment" x="-178" y="229">client_error[id] = true,
+client_state[id] = CLIENT_STATE_ERROR</label>
+		</transition>
+		<transition id="id22">
+			<source ref="id14"/>
+			<target ref="id14"/>
+			<nail x="169" y="-19"/>
+			<nail x="289" y="-19"/>
+		</transition>
+		<transition id="id23">
+			<source ref="id15"/>
+			<target ref="id15"/>
+			<nail x="169" y="281"/>
+			<nail x="289" y="281"/>
+		</transition>
+	</template>
+	<system>Client0 = Client(0);
+Client1 = Client(1);
+BootstrapServer1 = BootstrapServer();
+
+system Client0, Client1, BootstrapServer1;</system>
+	<queries>
+		<query>
+			<formula>A[] not deadlock</formula>
+			<comment>Deadlock freedom.</comment>
+		</query>
+		<query>
+			<formula>E&lt;&gt; Client0.S_BOOTSTRAP_DONE and Client1.S_BOOTSTRAP_DONE</formula>
+			<comment>Both clients can complete Bootstrap with valid configuration.</comment>
+		</query>
+		<query>
+			<formula>A[] forall(c: client_id_t) (client_bootstrapped[c] imply config_verified[c])</formula>
+			<comment>A bootstrapped client must have verified its configuration.</comment>
+		</query>
+	</queries>
+</nta>

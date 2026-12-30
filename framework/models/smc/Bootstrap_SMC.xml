@@ -38,14 +38,14 @@ int bootstrap_completed_count = 0;
 		<declaration>clock t;</declaration>
 		<location id="id0" x="-760" y="-260">
 			<name x="-770" y="-294">S_IDLE</name>
-			<label kind="exponentialrate" x="-770" y="-240">1</label>
+			<label kind="exponentialrate" x="-790" y="-238">1</label>
 		</location>
 		<location id="id1" x="-460" y="-260">
-			<name x="-520" y="-294">S_DTLS_HANDSHAKE</name>
+			<name x="-578" y="-297">S_DTLS_HANDSHAKE</name>
 			<label kind="invariant" x="-520" y="-240">t &lt;= DTLS_HANDSHAKE_DELAY</label>
 		</location>
-		<location id="id2" x="-160" y="-260">
-			<name x="-220" y="-294">S_SEND_CONFIG</name>
+		<location id="id2" x="-42" y="-263">
+			<name x="-102" y="-297">S_SEND_CONFIG</name>
 			<committed/>
 		</location>
 		<branchpoint id="id3" x="120" y="-260"/>
@@ -53,22 +53,23 @@ int bootstrap_completed_count = 0;
 		<transition id="id4">
 			<source ref="id0"/>
 			<target ref="id1"/>
-			<label kind="guard" x="-750" y="-320">bootstrap_request_pending[id] &amp;&amp; DTLS_ENABLED</label>
-			<label kind="assignment" x="-750" y="-300">bootstrap_request_pending[id] = false,
+			<label kind="guard" x="-748" y="-221">bootstrap_request_pending[id] &amp;&amp; DTLS_ENABLED</label>
+			<label kind="assignment" x="-748" y="-204">bootstrap_request_pending[id] = false,
 t = 0</label>
 		</transition>
 		<transition id="id5">
 			<source ref="id0"/>
 			<target ref="id2"/>
-			<label kind="guard" x="-750" y="-190">bootstrap_request_pending[id] &amp;&amp; !DTLS_ENABLED</label>
-			<label kind="assignment" x="-750" y="-170">bootstrap_request_pending[id] = false,
+			<label kind="guard" x="-323" y="-453">bootstrap_request_pending[id] &amp;&amp; !DTLS_ENABLED</label>
+			<label kind="assignment" x="-323" y="-433">bootstrap_request_pending[id] = false,
 t = 0</label>
+			<nail x="-467" y="-459"/>
 		</transition>
 		<transition id="id6">
 			<source ref="id1"/>
 			<target ref="id2"/>
-			<label kind="guard" x="-450" y="-320">t &gt;= DTLS_HANDSHAKE_DELAY</label>
-			<label kind="assignment" x="-450" y="-300">dtls_established[id] = true,
+			<label kind="guard" x="-391" y="-317">t &gt;= DTLS_HANDSHAKE_DELAY</label>
+			<label kind="assignment" x="-391" y="-297">dtls_established[id] = true,
 t = 0</label>
 		</transition>
 		<transition id="id7">
@@ -78,16 +79,20 @@ t = 0</label>
 		<transition id="id8">
 			<source ref="id3"/>
 			<target ref="id0"/>
-			<label kind="assignment" x="130" y="-310">bootstrap_config_pending[id] = true,
+			<label kind="assignment" x="-442" y="51">bootstrap_config_pending[id] = true,
 t = 0</label>
-			<label kind="probability" x="130" y="-330">WEIGHT_CONFIG_SUCCESS</label>
+			<label kind="probability" x="-442" y="31">WEIGHT_CONFIG_SUCCESS</label>
+			<nail x="119" y="0"/>
+			<nail x="-756" y="0"/>
 		</transition>
 		<transition id="id9">
 			<source ref="id3"/>
 			<target ref="id0"/>
-			<label kind="assignment" x="130" y="-210">config_loss_count[id] = config_loss_count[id] + 1,
+			<label kind="assignment" x="-510" y="-578">config_loss_count[id] = config_loss_count[id] + 1,
 t = 0</label>
-			<label kind="probability" x="130" y="-230">WEIGHT_CONFIG_LOSS</label>
+			<label kind="probability" x="-510" y="-598">WEIGHT_CONFIG_LOSS</label>
+			<nail x="119" y="-518"/>
+			<nail x="-765" y="-518"/>
 		</transition>
 	</template>
 	<template>
@@ -103,20 +108,20 @@ int retry = 0;</declaration>
 			<name x="-520" y="146">S_WAIT_CONFIG</name>
 			<label kind="invariant" x="-520" y="200">t &lt;= ACK_TIMEOUT</label>
 		</location>
-		<location id="id12" x="-120" y="80">
-			<name x="-130" y="46">S_BOOTSTRAP_DONE</name>
-			<label kind="invariant" x="-130" y="100">t &lt;= BOOTSTRAP_DEADLINE</label>
+		<location id="id12" x="85" y="25">
+			<name x="75" y="-9">S_BOOTSTRAP_DONE</name>
+			<label kind="invariant" x="75" y="45">t &lt;= BOOTSTRAP_DEADLINE</label>
 		</location>
-		<location id="id13" x="-120" y="280">
-			<name x="-130" y="246">S_ERROR</name>
-			<label kind="invariant" x="-130" y="300">t &lt;= BOOTSTRAP_DEADLINE</label>
+		<location id="id13" x="93" y="323">
+			<name x="83" y="289">S_ERROR</name>
+			<label kind="invariant" x="83" y="343">t &lt;= BOOTSTRAP_DEADLINE</label>
 		</location>
 		<init ref="id10"/>
 		<transition id="id14">
 			<source ref="id10"/>
 			<target ref="id11"/>
-			<label kind="synchronisation" x="-740" y="150">bootstrap_request[id]!</label>
-			<label kind="assignment" x="-740" y="170">bootstrap_request_pending[id] = true,
+			<label kind="synchronisation" x="-782" y="48">bootstrap_request[id]!</label>
+			<label kind="assignment" x="-782" y="68">bootstrap_request_pending[id] = true,
 client_state[id] = CLIENT_STATE_BOOTSTRAPPING,
 retry = 0,
 t = 0</label>
@@ -124,8 +129,8 @@ t = 0</label>
 		<transition id="id15">
 			<source ref="id11"/>
 			<target ref="id12"/>
-			<label kind="guard" x="-450" y="80">bootstrap_config_pending[id]</label>
-			<label kind="assignment" x="-450" y="100">bootstrap_config_pending[id] = false,
+			<label kind="guard" x="-484" y="-79">bootstrap_config_pending[id]</label>
+			<label kind="assignment" x="-484" y="-59">bootstrap_config_pending[id] = false,
 client_bootstrapped[id] = true,
 client_state[id] = CLIENT_STATE_BOOTSTRAP_COMPLETE,
 bootstrap_completed_count = bootstrap_completed_count + 1,
@@ -134,9 +139,9 @@ t = 0</label>
 		<transition id="id16">
 			<source ref="id11"/>
 			<target ref="id11"/>
-			<label kind="guard" x="-520" y="270">t &gt;= ACK_TIMEOUT &amp;&amp; retry &lt; MAX_RETRANSMIT</label>
-			<label kind="synchronisation" x="-520" y="290">bootstrap_request[id]!</label>
-			<label kind="assignment" x="-520" y="310">retry = retry + 1,
+			<label kind="guard" x="-569" y="359">t &gt;= ACK_TIMEOUT &amp;&amp; retry &lt; MAX_RETRANSMIT</label>
+			<label kind="synchronisation" x="-569" y="379">bootstrap_request[id]!</label>
+			<label kind="assignment" x="-569" y="399">retry = retry + 1,
 retransmission_count[id] = retransmission_count[id] + 1,
 bootstrap_request_pending[id] = true,
 t = 0</label>
@@ -146,8 +151,8 @@ t = 0</label>
 		<transition id="id17">
 			<source ref="id11"/>
 			<target ref="id13"/>
-			<label kind="guard" x="-450" y="240">t &gt;= ACK_TIMEOUT &amp;&amp; retry &gt;= MAX_RETRANSMIT</label>
-			<label kind="assignment" x="-450" y="260">bootstrap_failed[id] = true,
+			<label kind="guard" x="-144" y="178">t &gt;= ACK_TIMEOUT &amp;&amp; retry &gt;= MAX_RETRANSMIT</label>
+			<label kind="assignment" x="-144" y="198">bootstrap_failed[id] = true,
 client_state[id] = CLIENT_STATE_ERROR,
 t = 0</label>
 		</transition>

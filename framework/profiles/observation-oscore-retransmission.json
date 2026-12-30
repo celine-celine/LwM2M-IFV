@@ -3,7 +3,7 @@
   "procedure": "observation",
   "lwm2m_version": "1.2",
   "description": "Observation with OSCORE-style security overhead and CoAP-style retransmission.",
-  "model": "LwM2M Models/Level 3/Observation/Smc_Observation_OSCORE_Retransmisssion.xml",
+  "model": "framework/models/smc/Smc_Observation_OSCORE_Retransmission.xml",
   "security": {
     "mode": "oscore",
     "security_overhead_enabled": true,

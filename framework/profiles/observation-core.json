@@ -1,0 +1,19 @@
+{
+  "profile_id": "observation-core",
+  "procedure": "observation",
+  "lwm2m_version": "1.2",
+  "description": "Core Observation lifecycle with bounded notifications, ACK/cancel handling, and no Reset, OSCORE, or stochastic extensions.",
+  "model": "framework/models/core/Observation_Core.xml",
+  "queries": {
+    "deadlock_freedom": 0,
+    "workflow_completion": 1,
+    "bounded_notifications_received": 2,
+    "client_observed_reachable": 3,
+    "bounded_notification_count": 4
+  },
+  "primary_query": "deadlock_freedom",
+  "industrial_properties": [
+    "observation_lifecycle",
+    "bounded_monitoring_cycle"
+  ]
+}

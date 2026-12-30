@@ -3,7 +3,7 @@
   "procedure": "observation",
   "lwm2m_version": "1.2",
   "description": "Observation with no security and no retransmission.",
-  "model": "LwM2M Models/Level 3/Observation/Smc_Observation_Non_Non.xml",
+  "model": "framework/models/smc/Smc_Observation_Non_Non.xml",
   "security": {
     "mode": "none",
     "security_overhead_enabled": false,

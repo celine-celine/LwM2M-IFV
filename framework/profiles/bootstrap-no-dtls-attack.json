@@ -3,7 +3,7 @@
   "procedure": "bootstrap",
   "lwm2m_version": "1.2",
   "description": "No-DTLS Bootstrap attack profile showing that fake Bootstrap Server and MITM tampering are reachable but rejected by client-side configuration verification.",
-  "model": "framework/generated/bootstrap/Bootstrap_NoDTLS_Attack.xml",
+  "model": "framework/models/security/Bootstrap_NoDTLS_Attack.xml",
   "security": {
     "dtls_enabled": false,
     "server_authentication": false,

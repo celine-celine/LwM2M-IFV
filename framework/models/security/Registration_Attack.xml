@@ -57,25 +57,25 @@ int server_last_msg_id[MAX_CLIENTS];
 		<transition id="id5">
 			<source ref="id0"/>
 			<target ref="id1"/>
-			<label kind="guard" x="-750" y="20">bootstrap_completed[id] &amp;&amp; server_waiting &amp;&amp; !dos_throttling_active</label>
-			<label kind="assignment" x="-750" y="40">client_state[id] = CLIENT_STATE_REGISTERING,
+			<label kind="guard" x="-773" y="-42">bootstrap_completed[id] &amp;&amp; server_waiting &amp;&amp; !dos_throttling_active</label>
+			<label kind="assignment" x="-775" y="-19">client_state[id] = CLIENT_STATE_REGISTERING,
 client_message_id[id] = client_message_id[id] + 1</label>
 		</transition>
 		<transition id="id6">
 			<source ref="id1"/>
 			<target ref="id2"/>
-			<label kind="synchronisation" x="-450" y="50">register_start[id]!</label>
+			<label kind="synchronisation" x="-442" y="93">register_start[id]!</label>
 		</transition>
 		<transition id="id7">
 			<source ref="id2"/>
 			<target ref="id3"/>
-			<label kind="synchronisation" x="-150" y="50">register_objects[id]!</label>
+			<label kind="synchronisation" x="-136" y="102">register_objects[id]!</label>
 		</transition>
 		<transition id="id8">
 			<source ref="id3"/>
 			<target ref="id4"/>
-			<label kind="synchronisation" x="150" y="50">register_ack[id]?</label>
-			<label kind="assignment" x="150" y="70">client_registered[id] = true,
+			<label kind="synchronisation" x="136" y="-42">register_ack[id]?</label>
+			<label kind="assignment" x="136" y="-25">client_registered[id] = true,
 client_state[id] = CLIENT_STATE_REGISTERED</label>
 		</transition>
 		<transition id="id9">
@@ -102,7 +102,7 @@ client_state[id] = CLIENT_STATE_REGISTERED</label>
 			<committed/>
 		</location>
 		<location id="id14" x="440" y="-320">
-			<name x="380" y="-354">S_SEND_ACK</name>
+			<name x="416" y="-357">S_SEND_ACK</name>
 			<committed/>
 		</location>
 		<location id="id15" x="140" y="-100">
@@ -112,57 +112,60 @@ client_state[id] = CLIENT_STATE_REGISTERED</label>
 		<transition id="id16">
 			<source ref="id10"/>
 			<target ref="id11"/>
-			<label kind="assignment" x="-750" y="-300">bootstrap_completed[0] = true,
+			<label kind="assignment" x="-816" y="-433">bootstrap_completed[0] = true,
 client_state[0] = CLIENT_STATE_BOOTSTRAP_COMPLETE,
 server_waiting = true</label>
 		</transition>
 		<transition id="id17">
 			<source ref="id11"/>
 			<target ref="id12"/>
-			<label kind="synchronisation" x="-450" y="-350">register_start[0]?</label>
-			<label kind="assignment" x="-450" y="-330">server_waiting = false</label>
+			<label kind="synchronisation" x="-323" y="-309">register_start[0]?</label>
+			<label kind="assignment" x="-323" y="-289">server_waiting = false</label>
 		</transition>
 		<transition id="id18">
 			<source ref="id12"/>
 			<target ref="id13"/>
-			<label kind="synchronisation" x="-150" y="-350">register_objects[0]?</label>
+			<label kind="synchronisation" x="-93" y="-314">register_objects[0]?</label>
 		</transition>
 		<transition id="id19">
 			<source ref="id13"/>
 			<target ref="id14"/>
-			<label kind="guard" x="130" y="-390">client_message_id[0] &gt; server_last_msg_id[0]</label>
-			<label kind="assignment" x="130" y="-370">server_last_msg_id[0] = client_message_id[0]</label>
+			<label kind="guard" x="156" y="-305">client_message_id[0] &gt; server_last_msg_id[0]</label>
+			<label kind="assignment" x="153" y="-289">server_last_msg_id[0] = client_message_id[0]</label>
 		</transition>
 		<transition id="id20">
 			<source ref="id14"/>
 			<target ref="id11"/>
-			<label kind="synchronisation" x="450" y="-350">register_ack[0]!</label>
-			<label kind="assignment" x="450" y="-330">server_waiting = true</label>
+			<label kind="synchronisation" x="-59" y="-476">register_ack[0]!</label>
+			<label kind="assignment" x="-93" y="-459">server_waiting = true</label>
+			<nail x="-8" y="-433"/>
 		</transition>
 		<transition id="id21">
 			<source ref="id11"/>
 			<target ref="id15"/>
-			<label kind="guard" x="-450" y="-200">REPLAY_ENABLED &amp;&amp; !DTLS_ENABLED</label>
-			<label kind="synchronisation" x="-450" y="-180">replay_register_start[0]?</label>
-			<label kind="assignment" x="-450" y="-160">replay_message_detected = true,
+			<label kind="guard" x="-425" y="-207">REPLAY_ENABLED &amp;&amp; !DTLS_ENABLED</label>
+			<label kind="synchronisation" x="-425" y="-187">replay_register_start[0]?</label>
+			<label kind="assignment" x="-425" y="-168">replay_message_detected = true,
 attack_detected = true,
 server_waiting = false</label>
+			<nail x="-433" y="-102"/>
 		</transition>
 		<transition id="id22">
 			<source ref="id11"/>
 			<target ref="id15"/>
-			<label kind="guard" x="-450" y="-80">DOS_ENABLED &amp;&amp; !DTLS_ENABLED &amp;&amp;
+			<label kind="guard" x="-603" y="28">DOS_ENABLED &amp;&amp; !DTLS_ENABLED &amp;&amp;
 attack_counter &lt; MAX_DOS_ATTACKS</label>
-			<label kind="synchronisation" x="-450" y="-60">dos_register_start?</label>
-			<label kind="assignment" x="-450" y="-40">attack_counter = attack_counter + 1,
+			<label kind="synchronisation" x="-603" y="0">dos_register_start?</label>
+			<label kind="assignment" x="-603" y="68">attack_counter = attack_counter + 1,
 dos_throttling_active = attack_counter + 1 &gt;= MAX_DOS_ATTACKS,
 attack_detected = true,
 server_waiting = false</label>
+			<nail x="-484" y="-25"/>
 		</transition>
 		<transition id="id23">
 			<source ref="id15"/>
 			<target ref="id11"/>
-			<label kind="assignment" x="140" y="-100">server_waiting = true</label>
+			<label kind="assignment" x="-127" y="-229">server_waiting = true</label>
 		</transition>
 	</template>
 	<template>
@@ -178,12 +181,13 @@ server_waiting = false</label>
 		<transition id="id26">
 			<source ref="id24"/>
 			<target ref="id25"/>
-			<label kind="guard" x="-750" y="370">REPLAY_ENABLED &amp;&amp; !DTLS_ENABLED &amp;&amp; server_waiting</label>
+			<label kind="guard" x="-756" y="348">REPLAY_ENABLED &amp;&amp; !DTLS_ENABLED &amp;&amp; server_waiting</label>
 		</transition>
 		<transition id="id27">
 			<source ref="id25"/>
 			<target ref="id24"/>
-			<label kind="synchronisation" x="-450" y="390">replay_register_start[0]!</label>
+			<label kind="synchronisation" x="-697" y="535">replay_register_start[0]!</label>
+			<nail x="-620" y="518"/>
 		</transition>
 	</template>
 	<template>
@@ -199,13 +203,14 @@ server_waiting = false</label>
 		<transition id="id30">
 			<source ref="id28"/>
 			<target ref="id29"/>
-			<label kind="guard" x="50" y="370">DOS_ENABLED &amp;&amp; !DTLS_ENABLED &amp;&amp;
+			<label kind="guard" x="51" y="331">DOS_ENABLED &amp;&amp; !DTLS_ENABLED &amp;&amp;
 server_waiting &amp;&amp; attack_counter &lt; MAX_DOS_ATTACKS</label>
 		</transition>
 		<transition id="id31">
 			<source ref="id29"/>
 			<target ref="id28"/>
-			<label kind="synchronisation" x="350" y="390">dos_register_start!</label>
+			<label kind="synchronisation" x="93" y="510">dos_register_start!</label>
+			<nail x="170" y="501"/>
 		</transition>
 	</template>
 	<system>Client0 = Client(0);

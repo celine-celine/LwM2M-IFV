@@ -74,52 +74,52 @@ int server_last_msg_id[MAX_CLIENTS];
 		<transition id="id9">
 			<source ref="id0"/>
 			<target ref="id1"/>
-			<label kind="guard" x="-750" y="40">bootstrap_completed[id]</label>
-			<label kind="assignment" x="-750" y="60">client_state[id] = CLIENT_STATE_REGISTERING,
+			<label kind="guard" x="-748" y="-20">bootstrap_completed[id]</label>
+			<label kind="assignment" x="-748" y="0">client_state[id] = CLIENT_STATE_REGISTERING,
 client_message_id[id] = client_message_id[id] + 1</label>
 		</transition>
 		<transition id="id10">
 			<source ref="id1"/>
 			<target ref="id2"/>
-			<label kind="synchronisation" x="-490" y="70">register_start[id]!</label>
+			<label kind="synchronisation" x="-484" y="110">register_start[id]!</label>
 		</transition>
 		<transition id="id11">
 			<source ref="id2"/>
 			<target ref="id3"/>
-			<label kind="synchronisation" x="-230" y="70">register_objects[id]!</label>
+			<label kind="synchronisation" x="-229" y="110">register_objects[id]!</label>
 		</transition>
 		<transition id="id12">
 			<source ref="id3"/>
 			<target ref="id4"/>
-			<label kind="synchronisation" x="30" y="70">register_ack[id]?</label>
-			<label kind="assignment" x="30" y="90">registration_ack_received[id] = true,
+			<label kind="synchronisation" x="-93" y="-28">register_ack[id]?</label>
+			<label kind="assignment" x="-93" y="-8">registration_ack_received[id] = true,
 client_registered[id] = true,
 client_state[id] = CLIENT_STATE_REGISTERED</label>
 		</transition>
 		<transition id="id13">
 			<source ref="id4"/>
 			<target ref="id5"/>
-			<label kind="assignment" x="310" y="0">client_state[id] = CLIENT_STATE_DEREGISTERING,
+			<label kind="assignment" x="433" y="68">client_state[id] = CLIENT_STATE_DEREGISTERING,
 client_message_id[id] = client_message_id[id] + 1</label>
 		</transition>
 		<transition id="id14">
 			<source ref="id4"/>
 			<target ref="id8"/>
-			<label kind="assignment" x="310" y="200">device_offline[id] = true,
+			<label kind="assignment" x="153" y="178">device_offline[id] = true,
 client_registered[id] = false,
 client_state[id] = CLIENT_STATE_OFFLINE</label>
 		</transition>
 		<transition id="id15">
 			<source ref="id5"/>
 			<target ref="id6"/>
-			<label kind="synchronisation" x="590" y="-30">deregister_start[id]!</label>
-			<label kind="assignment" x="590" y="-10">deregister_requested[id] = true</label>
+			<label kind="synchronisation" x="586" y="-93">deregister_start[id]!</label>
+			<label kind="assignment" x="586" y="-73">deregister_requested[id] = true</label>
 		</transition>
 		<transition id="id16">
 			<source ref="id6"/>
 			<target ref="id7"/>
-			<label kind="synchronisation" x="850" y="-30">deregister_ack[id]?</label>
-			<label kind="assignment" x="850" y="-10">deregister_ack_received[id] = true,
+			<label kind="synchronisation" x="884" y="22">deregister_ack[id]?</label>
+			<label kind="assignment" x="884" y="42">deregister_ack_received[id] = true,
 client_registered[id] = false,
 client_state[id] = CLIENT_STATE_DEREGISTERED</label>
 		</transition>
@@ -185,13 +185,13 @@ client_state[id] = CLIENT_STATE_BOOTSTRAP_COMPLETE</label>
 		<transition id="id30">
 			<source ref="id20"/>
 			<target ref="id21"/>
-			<label kind="synchronisation" x="-490" y="-370">register_start[id]?</label>
+			<label kind="synchronisation" x="-459" y="-408">register_start[id]?</label>
 		</transition>
 		<transition id="id31">
 			<source ref="id21"/>
 			<target ref="id22"/>
-			<label kind="synchronisation" x="-230" y="-370">register_objects[id]?</label>
-			<label kind="assignment" x="-230" y="-350">object_list_received[id] = true</label>
+			<label kind="synchronisation" x="-238" y="-323">register_objects[id]?</label>
+			<label kind="assignment" x="-238" y="-303">object_list_received[id] = true</label>
 		</transition>
 		<transition id="id32">
 			<source ref="id22"/>
@@ -202,43 +202,43 @@ client_state[id] = CLIENT_STATE_BOOTSTRAP_COMPLETE</label>
 		<transition id="id33">
 			<source ref="id23"/>
 			<target ref="id24"/>
-			<label kind="synchronisation" x="310" y="-370">register_ack[id]!</label>
-			<label kind="assignment" x="310" y="-350">server_session_active[id] = true,
+			<label kind="synchronisation" x="212" y="-300">register_ack[id]!</label>
+			<label kind="assignment" x="212" y="-280">server_session_active[id] = true,
 command_authorized[id] = true</label>
 		</transition>
 		<transition id="id34">
 			<source ref="id24"/>
 			<target ref="id25"/>
-			<label kind="synchronisation" x="590" y="-470">deregister_start[id]?</label>
-			<label kind="assignment" x="590" y="-450">deregister_requested[id] = true</label>
+			<label kind="synchronisation" x="493" y="-470">deregister_start[id]?</label>
+			<label kind="assignment" x="493" y="-450">deregister_requested[id] = true</label>
 		</transition>
 		<transition id="id35">
 			<source ref="id24"/>
 			<target ref="id27"/>
-			<label kind="guard" x="590" y="-250">CLEANUP_POLICY_ENABLED &amp;&amp; device_offline[id]</label>
+			<label kind="guard" x="688" y="-314">CLEANUP_POLICY_ENABLED &amp;&amp; device_offline[id]</label>
 		</transition>
 		<transition id="id36">
 			<source ref="id24"/>
 			<target ref="id24"/>
-			<label kind="guard" x="560" y="-310">!device_offline[id]</label>
+			<label kind="guard" x="510" y="-272">!device_offline[id]</label>
 			<nail x="520" y="-280"/>
 			<nail x="640" y="-280"/>
 		</transition>
 		<transition id="id37">
 			<source ref="id25"/>
 			<target ref="id26"/>
-			<label kind="assignment" x="870" y="-430">server_session_active[id] = false,
+			<label kind="assignment" x="884" y="-544">server_session_active[id] = false,
 command_authorized[id] = false</label>
 		</transition>
 		<transition id="id38">
 			<source ref="id26"/>
 			<target ref="id28"/>
-			<label kind="synchronisation" x="1150" y="-430">deregister_ack[id]!</label>
+			<label kind="synchronisation" x="1147" y="-365">deregister_ack[id]!</label>
 		</transition>
 		<transition id="id39">
 			<source ref="id27"/>
 			<target ref="id28"/>
-			<label kind="assignment" x="870" y="-190">offline_cleanup_done[id] = true,
+			<label kind="assignment" x="782" y="-170">offline_cleanup_done[id] = true,
 server_session_active[id] = false,
 command_authorized[id] = false</label>
 		</transition>
