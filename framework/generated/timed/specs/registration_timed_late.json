@@ -1,5 +1,5 @@
 {
-    "base":  "framework/generated/registration/Registration_Core.xml",
+    "base":  "framework/models/core/Registration_Core.xml",
     "out":  "framework/generated/timed/Registration_Timed_Late.xml",
     "consts":  {
                    "T_PROC":  30000,

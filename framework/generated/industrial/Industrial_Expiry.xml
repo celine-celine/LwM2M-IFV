@@ -128,61 +128,61 @@ int current_client = 0;
 		<transition id="id10">
 			<source ref="id0"/>
 			<target ref="id1"/>
-			<label kind="guard" x="-750" y="20">bootstrap_completed[id] &amp;&amp; id == registration_turn</label>
-			<label kind="assignment" x="-750" y="40">client_state[id] = CLIENT_STATE_REGISTERING,
+			<label kind="guard" x="-773" y="-28">bootstrap_completed[id] &amp;&amp; id == registration_turn</label>
+			<label kind="assignment" x="-773" y="-8">client_state[id] = CLIENT_STATE_REGISTERING,
 client_message_id[id] = client_message_id[id] + 1</label>
 		</transition>
 		<transition id="id11">
 			<source ref="id1"/>
 			<target ref="id2"/>
-			<label kind="synchronisation" x="-450" y="50">register_start[id]!</label>
+			<label kind="synchronisation" x="-450" y="93">register_start[id]!</label>
 		</transition>
 		<transition id="id12">
 			<source ref="id2"/>
 			<target ref="id3"/>
-			<label kind="synchronisation" x="-150" y="50">register_objects[id]!</label>
+			<label kind="synchronisation" x="-136" y="93">register_objects[id]!</label>
 		</transition>
 		<transition id="id13">
 			<source ref="id3"/>
 			<target ref="id4"/>
-			<label kind="synchronisation" x="150" y="0">register_ack[id]?</label>
-			<label kind="assignment" x="150" y="20">registration_ack_received[id] = true,
+			<label kind="synchronisation" x="25" y="-79">register_ack[id]?</label>
+			<label kind="assignment" x="25" y="-59">registration_ack_received[id] = true,
 client_registered[id] = true,
 client_state[id] = CLIENT_STATE_REGISTERED</label>
 		</transition>
 		<transition id="id14">
 			<source ref="id3"/>
 			<target ref="id5"/>
-			<label kind="synchronisation" x="150" y="170">register_reject[id]?</label>
-			<label kind="assignment" x="150" y="190">registration_rejected[id] = true,
+			<label kind="synchronisation" x="0" y="141">register_reject[id]?</label>
+			<label kind="assignment" x="0" y="161">registration_rejected[id] = true,
 client_state[id] = CLIENT_STATE_REJECTED</label>
 		</transition>
 		<transition id="id15">
 			<source ref="id4"/>
 			<target ref="id6"/>
-			<label kind="guard" x="460" y="-120">id == 0 &amp;&amp; current_client &gt;= MAX_CLIENTS</label>
-			<label kind="assignment" x="460" y="-100">client_state[id] = CLIENT_STATE_DEREGISTERING,
+			<label kind="guard" x="255" y="-147">id == 0 &amp;&amp; current_client &gt;= MAX_CLIENTS</label>
+			<label kind="assignment" x="255" y="-127">client_state[id] = CLIENT_STATE_DEREGISTERING,
 client_message_id[id] = client_message_id[id] + 1</label>
 		</transition>
 		<transition id="id16">
 			<source ref="id4"/>
 			<target ref="id9"/>
-			<label kind="guard" x="460" y="160">id == 0 &amp;&amp; current_client &gt;= MAX_CLIENTS</label>
-			<label kind="assignment" x="460" y="180">device_offline[id] = true,
+			<label kind="guard" x="637" y="31">id == 0 &amp;&amp; current_client &gt;= MAX_CLIENTS</label>
+			<label kind="assignment" x="637" y="51">device_offline[id] = true,
 client_registered[id] = false,
 client_state[id] = CLIENT_STATE_OFFLINE</label>
 		</transition>
 		<transition id="id17">
 			<source ref="id6"/>
 			<target ref="id7"/>
-			<label kind="synchronisation" x="750" y="-150">deregister_start[id]!</label>
-			<label kind="assignment" x="750" y="-130">deregister_requested[id] = true</label>
+			<label kind="synchronisation" x="756" y="-204">deregister_start[id]!</label>
+			<label kind="assignment" x="756" y="-184">deregister_requested[id] = true</label>
 		</transition>
 		<transition id="id18">
 			<source ref="id7"/>
 			<target ref="id8"/>
-			<label kind="synchronisation" x="1050" y="-150">deregister_ack[id]?</label>
-			<label kind="assignment" x="1050" y="-130">deregister_ack_received[id] = true,
+			<label kind="synchronisation" x="1054" y="-232">deregister_ack[id]?</label>
+			<label kind="assignment" x="1054" y="-212">deregister_ack_received[id] = true,
 client_registered[id] = false,
 client_state[id] = CLIENT_STATE_DEREGISTERED</label>
 		</transition>
@@ -207,19 +207,19 @@ client_state[id] = CLIENT_STATE_DEREGISTERED</label>
 	</template>
 	<template>
 		<name x="5" y="5">RegistrationServer</name>
-		<location id="id22" x="-760" y="-420">
-			<name x="-770" y="-454">S_INIT</name>
+		<location id="id22" x="-1147" y="-416">
+			<name x="-1157" y="-450">S_INIT</name>
 			<committed/>
 		</location>
-		<location id="id23" x="-500" y="-420">
-			<name x="-560" y="-454">S_SELECT_CLIENT</name>
+		<location id="id23" x="-542" y="-420">
+			<name x="-602" y="-454">S_SELECT_CLIENT</name>
 			<committed/>
 		</location>
-		<location id="id24" x="-220" y="-420">
-			<name x="-280" y="-454">S_WAIT_REGISTER</name>
+		<location id="id24" x="-262" y="-420">
+			<name x="-246" y="-442">S_WAIT_REGISTER</name>
 		</location>
-		<location id="id25" x="60" y="-420">
-			<name x="0" y="-454">S_WAIT_OBJECTS</name>
+		<location id="id25" x="18" y="-420">
+			<name x="-42" y="-454">S_WAIT_OBJECTS</name>
 		</location>
 		<location id="id26" x="340" y="-420">
 			<name x="280" y="-454">S_VALIDATE</name>
@@ -229,41 +229,41 @@ client_state[id] = CLIENT_STATE_DEREGISTERED</label>
 			<name x="560" y="-574">S_POLICY_ADMIT</name>
 			<committed/>
 		</location>
-		<location id="id28" x="900" y="-540">
-			<name x="840" y="-574">S_SEND_ACK</name>
+		<location id="id28" x="1147" y="-544">
+			<name x="1087" y="-578">S_SEND_ACK</name>
 			<committed/>
 		</location>
 		<location id="id29" x="620" y="-300">
-			<name x="560" y="-334">S_POLICY_REJECT</name>
+			<name x="578" y="-357">S_POLICY_REJECT</name>
 			<committed/>
 		</location>
-		<location id="id30" x="900" y="-300">
-			<name x="840" y="-334">S_SEND_REJECT</name>
+		<location id="id30" x="1147" y="-297">
+			<name x="1087" y="-331">S_SEND_REJECT</name>
 			<committed/>
 		</location>
-		<location id="id31" x="-500" y="-140">
-			<name x="-540" y="-174">S_ACTIVE</name>
+		<location id="id31" x="-542" y="-140">
+			<name x="-582" y="-174">S_ACTIVE</name>
 		</location>
-		<location id="id32" x="-220" y="-260">
-			<name x="-300" y="-294">S_POLICY_DEREGISTER</name>
+		<location id="id32" x="-262" y="-260">
+			<name x="-342" y="-294">S_POLICY_DEREGISTER</name>
 			<committed/>
 		</location>
-		<location id="id33" x="60" y="-260">
-			<name x="-10" y="-294">S_SEND_DEREG_ACK</name>
+		<location id="id33" x="18" y="-260">
+			<name x="-127" y="-289">S_SEND_DEREG_ACK</name>
 			<committed/>
 		</location>
-		<location id="id34" x="-220" y="-20">
-			<name x="-290" y="-54">S_POLICY_OFFLINE</name>
+		<location id="id34" x="-262" y="-20">
+			<name x="-297" y="-59">S_POLICY_OFFLINE</name>
 			<committed/>
 		</location>
-		<location id="id35" x="60" y="-20">
-			<name x="20" y="-54">S_CLEANED</name>
+		<location id="id35" x="18" y="-20">
+			<name x="34" y="-51">S_CLEANED</name>
 		</location>
 		<init ref="id22"/>
 		<transition id="id36">
 			<source ref="id22"/>
 			<target ref="id23"/>
-			<label kind="assignment" x="-750" y="-400">bootstrap_completed[0] = true,
+			<label kind="assignment" x="-1079" y="-391">bootstrap_completed[0] = true,
 bootstrap_completed[1] = true,
 client_state[0] = CLIENT_STATE_BOOTSTRAP_COMPLETE,
 client_state[1] = CLIENT_STATE_BOOTSTRAP_COMPLETE,
@@ -289,35 +289,35 @@ registration_turn = 0</label>
 		<transition id="id37">
 			<source ref="id23"/>
 			<target ref="id31"/>
-			<label kind="guard" x="-510" y="-250">current_client &gt;= MAX_CLIENTS</label>
+			<label kind="guard" x="-620" y="-331">current_client &gt;= MAX_CLIENTS</label>
 		</transition>
 		<transition id="id38">
 			<source ref="id23"/>
 			<target ref="id24"/>
-			<label kind="guard" x="-490" y="-480">current_client &lt; MAX_CLIENTS</label>
+			<label kind="guard" x="-510" y="-476">current_client &lt; MAX_CLIENTS</label>
 		</transition>
 		<transition id="id39">
 			<source ref="id24"/>
 			<target ref="id25"/>
-			<label kind="synchronisation" x="-210" y="-450">register_start[current_client]?</label>
+			<label kind="synchronisation" x="-254" y="-416">register_start[current_client]?</label>
 		</transition>
 		<transition id="id40">
 			<source ref="id25"/>
 			<target ref="id26"/>
-			<label kind="synchronisation" x="70" y="-450">register_objects[current_client]?</label>
-			<label kind="assignment" x="70" y="-430">object_list_received[current_client] = true</label>
+			<label kind="synchronisation" x="34" y="-416">register_objects[current_client]?</label>
+			<label kind="assignment" x="28" y="-396">object_list_received[current_client] = true</label>
 		</transition>
 		<transition id="id41">
 			<source ref="id26"/>
 			<target ref="id27"/>
-			<label kind="guard" x="340" y="-620">(!BINDING_ENABLED ||
+			<label kind="guard" x="586" y="-873">(!BINDING_ENABLED ||
 (registration_server_id[current_client] == bootstrapped_server_id[current_client] &amp;&amp;
 registration_credential[current_client] == bootstrapped_credential[current_client])) &amp;&amp;
 (!IDENTITY_BINDING_ENABLED ||
 presented_identity_secret[current_client] == provisioned_identity_secret[current_client]) &amp;&amp;
 (!DUPLICATE_ENDPOINT_DETECTION_ENABLED ||
 server_session_owner[endpoint_id[current_client]] == OWNER_NONE)</label>
-			<label kind="assignment" x="340" y="-520">binding_verified[current_client] = true,
+			<label kind="assignment" x="586" y="-731">binding_verified[current_client] = true,
 identity_binding_verified[current_client] = true,
 server_session_owner[endpoint_id[current_client]] = owner_code[current_client],
 server_session_active[current_client] = true,
@@ -326,14 +326,14 @@ server_last_msg_id[current_client] = client_message_id[current_client]</label>
 		<transition id="id42">
 			<source ref="id26"/>
 			<target ref="id29"/>
-			<label kind="guard" x="340" y="-360">(BINDING_ENABLED &amp;&amp;
+			<label kind="guard" x="561" y="-178">(BINDING_ENABLED &amp;&amp;
 (registration_server_id[current_client] != bootstrapped_server_id[current_client] ||
 registration_credential[current_client] != bootstrapped_credential[current_client])) ||
 (IDENTITY_BINDING_ENABLED &amp;&amp;
 presented_identity_secret[current_client] != provisioned_identity_secret[current_client]) ||
 (DUPLICATE_ENDPOINT_DETECTION_ENABLED &amp;&amp;
 server_session_owner[endpoint_id[current_client]] != OWNER_NONE)</label>
-			<label kind="assignment" x="340" y="-220">duplicate_endpoint_detected =
+			<label kind="assignment" x="561" y="-38">duplicate_endpoint_detected =
 server_session_owner[endpoint_id[current_client]] != OWNER_NONE,
 identity_mismatch_detected =
 presented_identity_secret[current_client] != provisioned_identity_secret[current_client],
@@ -344,60 +344,62 @@ server_session_active[current_client] = false</label>
 		<transition id="id43">
 			<source ref="id27"/>
 			<target ref="id28"/>
-			<label kind="synchronisation" x="630" y="-570">policy_admit[current_client]!</label>
+			<label kind="synchronisation" x="714" y="-527">policy_admit[current_client]!</label>
 		</transition>
 		<transition id="id44">
 			<source ref="id28"/>
 			<target ref="id23"/>
-			<label kind="synchronisation" x="910" y="-570">register_ack[current_client]!</label>
-			<label kind="assignment" x="910" y="-550">current_client = current_client + 1,
+			<label kind="synchronisation" x="-178" y="-683">register_ack[current_client]!</label>
+			<label kind="assignment" x="-178" y="-663">current_client = current_client + 1,
 registration_turn = registration_turn + 1</label>
+			<nail x="272" y="-646"/>
 		</transition>
 		<transition id="id45">
 			<source ref="id29"/>
 			<target ref="id30"/>
-			<label kind="synchronisation" x="630" y="-330">policy_clone_reject[current_client]!</label>
+			<label kind="synchronisation" x="739" y="-323">policy_clone_reject[current_client]!</label>
 		</transition>
 		<transition id="id46">
 			<source ref="id30"/>
 			<target ref="id23"/>
-			<label kind="synchronisation" x="910" y="-330">register_reject[current_client]!</label>
-			<label kind="assignment" x="910" y="-310">current_client = current_client + 1,
+			<label kind="synchronisation" x="136" y="-326">register_reject[current_client]!</label>
+			<label kind="assignment" x="136" y="-306">current_client = current_client + 1,
 registration_turn = registration_turn + 1</label>
+			<nail x="297" y="-221"/>
 		</transition>
 		<transition id="id47">
 			<source ref="id31"/>
 			<target ref="id32"/>
-			<label kind="synchronisation" x="-490" y="-280">deregister_start[0]?</label>
-			<label kind="assignment" x="-490" y="-260">deregister_requested[0] = true</label>
+			<label kind="synchronisation" x="-391" y="-207">deregister_start[0]?</label>
+			<label kind="assignment" x="-391" y="-187">deregister_requested[0] = true</label>
 		</transition>
 		<transition id="id48">
 			<source ref="id32"/>
 			<target ref="id33"/>
-			<label kind="synchronisation" x="-210" y="-290">policy_deregister_cleanup[0]!</label>
-			<label kind="assignment" x="-210" y="-270">server_session_active[0] = false</label>
+			<label kind="synchronisation" x="-255" y="-246">policy_deregister_cleanup[0]!</label>
+			<label kind="assignment" x="-255" y="-226">server_session_active[0] = false</label>
 		</transition>
 		<transition id="id49">
 			<source ref="id33"/>
 			<target ref="id35"/>
-			<label kind="synchronisation" x="70" y="-290">deregister_ack[0]!</label>
+			<label kind="synchronisation" x="34" y="-153">deregister_ack[0]!</label>
 		</transition>
 		<transition id="id50">
 			<source ref="id31"/>
 			<target ref="id34"/>
-			<label kind="guard" x="-490" y="-50">CLEANUP_POLICY_ENABLED &amp;&amp; device_offline[0]</label>
+			<label kind="guard" x="-399" y="-102">CLEANUP_POLICY_ENABLED &amp;&amp; device_offline[0]</label>
 		</transition>
 		<transition id="id51">
 			<source ref="id34"/>
 			<target ref="id35"/>
-			<label kind="synchronisation" x="-210" y="-50">policy_offline_cleanup[0]!</label>
-			<label kind="assignment" x="-210" y="-30">server_session_active[0] = false</label>
+			<label kind="synchronisation" x="-340" y="0">policy_offline_cleanup[0]!</label>
+			<label kind="assignment" x="-340" y="20">server_session_active[0] = false</label>
 		</transition>
 		<transition id="id52">
 			<source ref="id35"/>
 			<target ref="id35"/>
-			<nail x="0" y="40"/>
-			<nail x="120" y="40"/>
+			<nail x="-42" y="40"/>
+			<nail x="78" y="40"/>
 		</transition>
 	</template>
 	<template>
