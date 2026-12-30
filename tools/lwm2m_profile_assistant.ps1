@@ -27,7 +27,7 @@ param(
 
     [string]$LLMBaseUrl = "https://dashscope.aliyuncs.com/compatible-mode/v1",
 
-    [string]$LLMModel = "glm-5.2",
+    [string]$LLMModel = "deepseek-v4.1-flash",
 
     [string]$LLMApiKeyEnv = "DASHSCOPE_API_KEY",
 
@@ -37,6 +37,17 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+
+# Use DASHSCOPE_MODEL when the caller did not pass -LLMModel. The DashScope
+# endpoint exposes deepseek-v4-flash-0731 rather than the short alias
+# deepseek-v4-flash, so normalize that alias.
+$resolvedLLMModel = $LLMModel
+if (-not $PSBoundParameters.ContainsKey("LLMModel") -and $env:DASHSCOPE_MODEL) {
+    $resolvedLLMModel = $env:DASHSCOPE_MODEL
+    if ($resolvedLLMModel -eq "deepseek-v4-flash") {
+        $resolvedLLMModel = "deepseek-v4-flash-0731"
+    }
+}
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 
@@ -1344,7 +1355,7 @@ if ($Config) {
 
     if ($UseLLM) {
         $prompt = New-DraftPrompt -SourceText $sourceText -CatalogObject $catalogObject -SchemaObject $schemaObject -TemplateCatalogObject $templateCatalogObject
-        $draft = Invoke-LLMDraft -Prompt $prompt -BaseUrl $LLMBaseUrl -Model $LLMModel -ApiKeyEnv $LLMApiKeyEnv -TimeoutSec $LLMTimeoutSec
+        $draft = Invoke-LLMDraft -Prompt $prompt -BaseUrl $LLMBaseUrl -Model $resolvedLLMModel -ApiKeyEnv $LLMApiKeyEnv -TimeoutSec $LLMTimeoutSec
     } else {
         $routeMatch = Find-BestRoute -CatalogObject $catalogObject -SourceText $sourceText
         $draft = New-DraftFromRoute -Route $routeMatch.route -SourceText $sourceText -TemplateCatalogObject $templateCatalogObject

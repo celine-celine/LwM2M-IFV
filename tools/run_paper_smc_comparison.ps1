@@ -146,12 +146,12 @@ function Get-Expectations {
     return $results
 }
 
-$bootstrapSource = Join-Path $repoRoot "framework\generated\bootstrap\Bootstrap_SMC.xml"
-$registrationSource = Join-Path $repoRoot "framework\generated\registration\Registration_SMC.xml"
+$bootstrapSource = Join-Path $repoRoot "framework\models\smc\Bootstrap_SMC.xml"
+$registrationSource = Join-Path $repoRoot "framework\models\smc\Registration_SMC.xml"
 $observationSources = @{
-    A = Join-Path $repoRoot "LwM2M Models\Level 3\Observation\Smc_Observation_Non_Non.xml"
-    B = Join-Path $repoRoot "LwM2M Models\Level 3\Observation\Smc_Observation_OSCORE_Non.xml"
-    C = Join-Path $repoRoot "LwM2M Models\Level 3\Observation\Smc_Observation_OSCORE_Retransmisssion.xml"
+    A = Join-Path $repoRoot "framework\models\smc\Smc_Observation_Non_Non.xml"
+    B = Join-Path $repoRoot "framework\models\smc\Smc_Observation_OSCORE_Non.xml"
+    C = Join-Path $repoRoot "framework\models\smc\Smc_Observation_OSCORE_Retransmission.xml"
 }
 
 $configurations = @(
@@ -195,7 +195,7 @@ foreach ($configuration in $configurations) {
         expected_max_gap_half_width = ""
         expected_retransmissions = $bootstrapExpectations[0].estimate
         expected_retransmissions_half_width = $bootstrapExpectations[0].half_width
-        source_model = "framework/generated/bootstrap/Bootstrap_SMC.xml"
+        source_model = "framework/models/smc/Bootstrap_SMC.xml"
         generated_model = "models/bootstrap-$id.xml"
         raw_output = "raw/bootstrap-$id.txt"
     }
@@ -222,7 +222,7 @@ foreach ($configuration in $configurations) {
         expected_max_gap_half_width = ""
         expected_retransmissions = $registrationExpectations[0].estimate
         expected_retransmissions_half_width = $registrationExpectations[0].half_width
-        source_model = "framework/generated/registration/Registration_SMC.xml"
+        source_model = "framework/models/smc/Registration_SMC.xml"
         generated_model = "models/registration-$id.xml"
         raw_output = "raw/registration-$id.txt"
     }
