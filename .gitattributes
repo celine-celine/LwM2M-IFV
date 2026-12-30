@@ -10,3 +10,6 @@
 
 # UPPAAL query files are data, not q-language source
 *.q linguist-detectable=false
+
+# UPPAAL models are the primary artifact; include XML in language stats
+*.xml linguist-detectable=true
