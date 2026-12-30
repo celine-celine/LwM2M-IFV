@@ -1,7 +1,8 @@
 # Industrial and combined models
 
-`IndustrialPolicy_BindingCleanup.xml` is the hand-written policy-monitor
-scenario. The other four files are generated combined scenarios.
+The hand-written policy-monitor scenario is
+`framework/models/security/IndustrialPolicy_BindingCleanup.xml`. The four files
+in this directory are generated combined scenarios.
 
 ## Qualitative combination: expiry x authorization
 
@@ -25,7 +26,7 @@ A[] not (command_authorized[0] and session_expired)
 ## Quantitative combination: renewal x loss
 
 `Registration_Renew_{LowLoss,HighLoss,Severe}.xml` (generator:
-`tools/make_registration_renew.py`) extend `registration/Registration_SMC.xml`
+`tools/make_registration_renew.py`) extend `framework/models/smc/Registration_SMC.xml`
 so that the client renews its registration every `RENEW_AT` milliseconds. A
 renewal is an ordinary registration exchange, so packet loss consumes the retry
 budget and can end the session.
@@ -51,5 +52,13 @@ python tools/make_industrial_expiry.py
 python tools/make_registration_renew.py
 ```
 
-Both scripts assert that every edit matches exactly once; a silent no-op aborts
-the build.
+Check that the tracked outputs still match a fresh generation (without writing):
+
+```powershell
+python tools/make_industrial_expiry.py --check
+python tools/make_registration_renew.py --check
+```
+
+Both scripts apply every edit through exact-once helpers; a mismatch aborts the
+build. Target location IDs are resolved from the base model by name. The shared
+routine is documented in `tools/README.md`.

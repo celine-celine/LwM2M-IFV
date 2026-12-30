@@ -1,8 +1,10 @@
 # LwM2M-IFV Framework
 
-This directory is a non-invasive scaffold around the UPPAAL models in
-`../LwM2M Models/`. It contains profile entry points, generated framework
-models, query catalogs, and protocol-audit notes for the LwM2M-IFV toolchain.
+This directory is the framework entry point. Canonical executable profile models
+live under `framework/models/` (`core/`, `security/`, `smc/`), generated artifacts
+under `framework/generated/`, and `../LwM2M Models/` retains historical source
+models. The directory also contains profile entry points, query catalogs, and
+protocol-audit notes for the LwM2M-IFV toolchain.
 
 The framework follows a three-layer structure:
 
@@ -16,7 +18,8 @@ The framework follows a three-layer structure:
    freshness.
 
 This README is the framework entry point. The root `README.md` documents the
-LLM-assisted profile assistant.
+LLM-assisted profile assistant. Scripts and the composition-generation routine
+are documented in `tools/README.md`.
 
 ## Profile Commands
 
@@ -29,13 +32,13 @@ powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Prof
 ### Observation
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\observation-long-lived-reset.json
-powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\observation-oscore-security.json
-powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\observation-long-lived-reset-smc.json
-powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\observation-non-non.json
-powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\observation-oscore-non.json
-powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\observation-oscore-retransmission.json
+powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\observation-core.json
 ```
+
+Other Observation profiles: `observation-long-lived-reset`,
+`observation-oscore-security`, `observation-long-lived-reset-smc`,
+`observation-non-non`, `observation-oscore-non`,
+`observation-oscore-retransmission`.
 
 Evidence:
 
@@ -46,9 +49,10 @@ Evidence:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\bootstrap-core.json
-powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\bootstrap-no-dtls-attack.json
-powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\bootstrap-smc.json
 ```
+
+Other Bootstrap profiles: `bootstrap-protected`,
+`bootstrap-no-dtls-attack`, `bootstrap-smc`.
 
 Evidence:
 
@@ -59,13 +63,11 @@ Evidence:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\registration-core.json
-powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\registration-attack.json
-powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\registration-smc.json
-powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\registration-lifecycle.json
-powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\registration-bootstrap-binding.json
-powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\registration-identity-binding.json
-powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\registration-deregister-offline.json
 ```
+
+Other Registration profiles: `registration-attack`, `registration-smc`,
+`registration-lifecycle`, `registration-bootstrap-binding`,
+`registration-identity-binding`, `registration-deregister-offline`.
 
 Evidence:
 
@@ -82,6 +84,10 @@ Evidence:
 
 - `framework/query-catalog/industrial.md`
 
-The current industrial model introduces a lightweight `PolicyMonitor` automaton
-that maps lifecycle/profile evidence to operational decisions. It is the main
-model evidence for the Industrial Scenario Layer.
+The industrial profile is `industrial-policy-binding-cleanup`; its model is
+`framework/models/security/IndustrialPolicy_BindingCleanup.xml`. The
+`PolicyMonitor` template turns lifecycle, binding, identity, and session
+predicates into `command_authorized`, clone-rejection, and cleanup flags.
+
+The generated combined scenarios under `framework/generated/industrial/` extend
+the policy monitor with session expiry and registration renewal under loss.

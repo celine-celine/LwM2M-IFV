@@ -24,7 +24,6 @@ $env:DASHSCOPE_API_KEY = "<your-api-key>"
 powershell -ExecutionPolicy Bypass -File .\tools\lwm2m_profile_assistant.ps1 `
   -Requirement .\framework\examples\requirements\llm_shopfloor_admission_test.txt `
   -UseLLM `
-  -LLMModel glm-5.2 `
   -OutConfig .\framework\generated\configs\llm_shopfloor_admission_test.json `
   -ValidateOnly
 ```
@@ -54,3 +53,8 @@ Expected behavior:
   - `registration_identity_binding_template -> registration-identity-binding`
   - `industrial_policy_monitor_template -> industrial-policy-binding-cleanup`
 - The validator will reject invented profile names, invented query names, incompatible template/profile pairs, and unsupported/ambiguous drafts.
+
+The assistant uses `$env:DASHSCOPE_MODEL` when set, otherwise
+`deepseek-v4.1-flash`. The short alias `deepseek-v4-flash` is normalized to
+`deepseek-v4-flash-0731`, which is the name exposed by the endpoint. Pass
+`-LLMModel` explicitly to override either choice.

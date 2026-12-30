@@ -1,269 +1,133 @@
-# Registration Protocol Audit
+# Registration Model Audit
 
-This audit compares the generated Registration models with the LwM2M Registration interface at the abstraction level used in this framework.
+This audit records the Registration models shipped in the artifact and their
+relationship to the LwM2M Registration interface at the abstraction level used
+by the framework.
 
-## Expected LwM2M Registration Logic
+## Protocol facts preserved
 
-At framework level, Registration should preserve these protocol facts:
+At the framework level, Registration should preserve these protocol facts:
 
 1. A Client registers only after bootstrap or local provisioning has completed.
 2. The Client sends a Register request to the LwM2M Server.
-3. The Register exchange includes the Client endpoint identity and supported object/object-instance list.
+3. The Register exchange includes endpoint identity and the supported
+   object/object-instance list.
 4. The Server accepts registration only after receiving the required object list.
-5. Message freshness should prevent replayed Register requests from being accepted.
-6. A replayed registration attempt should be detected or rejected when freshness protection is active.
-7. DoS attempts should be represented separately from successful registration, for example through throttling or service recovery states.
-8. Security mechanisms such as DTLS are abstracted as protection against replay and unauthorized registration effects, not as cryptographic proof.
-9. A Registration Server identity or credential provisioned during Bootstrap should bind later Registration admission.
-10. Duplicate endpoint identities should not allow a cloned device to overwrite or impersonate the legitimate registered endpoint owner.
-11. Explicit Deregister and abnormal offline cleanup should remove server sessions and disable command authorization.
+5. Message freshness prevents replayed Register requests from being accepted.
+6. Replay and DoS attempts are represented separately from successful
+   registration.
+7. A Registration Server identity or credential provisioned during Bootstrap
+   binds later Registration admission.
+8. Duplicate endpoint identities must not let a cloned device overwrite or
+   impersonate the legitimate endpoint owner.
+9. Explicit Deregister and abnormal offline cleanup remove the server session
+   and revoke command authorization.
 
-## Existing Model Notes
+## Shipped models and profiles
 
-The existing Level 2 Registration models already contain separate variants for:
+| Model | Profile | Role | Queries |
+| --- | --- | --- | ---: |
+| `framework/models/core/Registration_Core.xml` | `registration-core` | Pure core: two clients, one Registration Server, bootstrap prerequisite, object-list submission, and message-ID freshness; no attacker or DTLS extension. | 5 |
+| `framework/models/security/Registration_Attack.xml` | `registration-attack` | Attack profile with `ReplayAttacker` and `DosAttacker`; replay/DoS attempts are detected and the server recovers from throttling. | 5 |
+| `framework/models/security/Registration_Lifecycle.xml` | `registration-lifecycle` | Registration Update and lifetime expiry; commands are authorized only for active sessions. | 7 |
+| `framework/models/security/Registration_BootstrapBinding.xml` | `registration-bootstrap-binding` | Binding of Registration server identity and credential to the Bootstrap provisioning result. | 7 |
+| `framework/models/security/Registration_IdentityBinding.xml` | `registration-identity-binding` | Duplicate-endpoint detection and clone rejection while preserving the legitimate owner. | 8 |
+| `framework/models/security/Registration_DeregisterOffline.xml` | `registration-deregister-offline` | Explicit Deregister and abnormal offline cleanup with authorization revocation. | 8 |
+| `framework/models/smc/Registration_SMC.xml` | `registration-smc` | SMC admission profile with DTLS delay, request/object-list loss, timeout, retransmission, and deadline. | 4 |
 
-- replay attack behavior,
-- DoS attack behavior,
-- DTLS-protected registration,
-- simplified message-id checks.
+Related generated models:
 
-Some original logic is specialized per model and uses fixed attack/security choices. The generated framework profiles make those choices explicit as profile parameters and keep the core Registration procedure reusable.
+- `framework/generated/timed/Registration_Timed.xml` and
+  `Registration_Timed_Late.xml`: deadline extensions generated from
+  `Registration_Core.xml` by `tools/build_timed_variant.py`.
 
-## Generated Core Model
+Historical source models remain under `LwM2M Models/Level 2/Registration/` and
+`LwM2M Models/Level 3/Registration/`; they are provenance inputs, not the
+profile-referenced canonical models.
 
-Model:
+## Core profile
 
-```text
-framework/generated/registration/Registration_Core.xml
-```
+`Registration_Core.xml` contains `Client` and `RegistrationServer` templates. The
+system has three processes (`Client0`, `Client1`, `RegistrationServer1`). It
+uses bootstrap completion as a prerequisite, a Register/object-list exchange, a
+server-side message-ID freshness check, and a turn variable that avoids
+artificial server/client races.
 
-This generated model is a clean Registration core profile with:
+Core properties:
 
-- two clients,
-- one Registration Server,
-- bootstrap completion as a prerequisite,
-- Register and object-list phases,
-- server-side message-id freshness,
-- a simple multi-client turn variable to avoid artificial server/client races.
+- deadlock freedom;
+- both clients can complete Registration;
+- registered implies bootstrapped;
+- registered implies object list received;
+- registered implies the server recorded the current message ID.
 
-Verified properties:
+## Attack profile
 
-| Property | Meaning |
-| --- | --- |
-| `A[] not deadlock` | The Registration workflow is deadlock-free. |
-| `E<> Client0.S_REGISTERED and Client1.S_REGISTERED` | Both clients can complete registration. |
-| `A[] forall(c) client_registered[c] imply bootstrap_completed[c]` | Registration requires prior bootstrap/provisioning. |
-| `A[] forall(c) client_registered[c] imply object_list_received[c]` | A registered client must have sent its object list. |
-| `A[] forall(c) client_registered[c] imply server_last_msg_id[c] == client_message_id[c]` | The server records the current client message id. |
+`Registration_Attack.xml` adds `ReplayAttacker` and `DosAttacker`. The server
+detects replayed Register messages and DoS attempts, activates throttling after
+the configured attack threshold, and recovers from attack-detection states before
+accepting a normal request. The recovery edge models a server that filters the
+attack and returns to a controlled waiting state rather than remaining
+deadlocked.
 
-## Attack Profile
+## Binding, identity, lifecycle, and cleanup profiles
 
-Model:
+- `Registration_BootstrapBinding.xml` requires the Registration server identity
+  and credential to match the values provisioned during Bootstrap. A correctly
+  bound client can register; a rogue server identity or credential mismatch
+  triggers a binding violation and is rejected.
+- `Registration_IdentityBinding.xml` models a cloned-device attempt:
+  `Client0` is the legitimate owner, `Client1` presents the same endpoint ID
+  with a different secret, and the server detects the duplicate and rejects the
+  clone. The legitimate owner keeps the endpoint session.
+- `Registration_Lifecycle.xml` adds bounded Registration Update and lifetime
+  expiry. A registered client can renew before expiry; an expired registration
+  loses its active session and command authorization.
+- `Registration_DeregisterOffline.xml` adds explicit Deregister and abnormal
+  offline cleanup; both remove the active session and revoke command
+  authorization.
 
-```text
-framework/generated/registration/Registration_Attack.xml
-```
+## SMC profile
 
-This profile sets `DTLS_ENABLED = false` and enables replay and DoS attackers. The server:
+`Registration_SMC.xml` adds DTLS delay, probabilistic Register request loss,
+probabilistic object-list loss, ACK timeout, retransmission, and a
+Registration/admission deadline. Its queries report completion and failure
+probabilities together with expected retransmission counts.
 
-- detects replayed Register messages,
-- detects DoS attempts,
-- activates throttling after `MAX_DOS_ATTACKS`,
-- recovers from attack-detection states before accepting a normal client request.
+## Query mapping
 
-The recovery edge is important: it models an industrial gateway/server that filters the attack and returns to a controlled waiting state, instead of confusing attack reachability with permanent model deadlock.
-
-## SMC Reliability Profile
-
-Model:
-
-```text
-framework/generated/registration/Registration_SMC.xml
-```
-
-This profile adds:
-
-- DTLS delay,
-- probabilistic Register request loss,
-- probabilistic object-list loss,
-- ACK timeout,
-- retransmission limit,
-- a registration/admission deadline.
-
-Current parameters:
-
-```text
-DTLS_DELAY = 50
-REGISTRATION_DEADLINE = 21000
-ACK_TIMEOUT = 2000
-MAX_RETRANSMIT = 4
-WEIGHT_REGISTER_SUCCESS = 995
-WEIGHT_REGISTER_LOSS = 5
-WEIGHT_OBJECT_SUCCESS = 995
-WEIGHT_OBJECT_LOSS = 5
-```
-
-## Lifecycle Profile
-
-Model:
-
-```text
-framework/generated/registration/Registration_Lifecycle.xml
-```
-
-This profile extends initial Registration with two LwM2M lifecycle facts:
-
-- a registered Client can send Registration Update before its lifetime expires;
-- if no timely Update is performed, the Server expires the stale registration and disables command authorization.
-
-Current parameters:
-
-```text
-LIFETIME = 100
-UPDATE_EARLY = 60
-MAX_UPDATES = 2
-```
-
-The `MAX_UPDATES` bound keeps the model finite while still covering repeated renewal cycles. In the paper this should be described as bounded lifecycle verification.
-
-Verified properties:
-
-| Property | Meaning |
-| --- | --- |
-| `A[] not deadlock` | The lifecycle workflow is deadlock-free. |
-| `E<> update_ack_received[0]` | Registration Update can renew the session lifetime. |
-| `E<> lifetime_expired[0]` | A stale registration can expire if Update is not performed in time. |
-| `A[] lifetime_expired[0] imply !server_session_active[0]` | Expired registrations cannot remain active sessions. |
-| `A[] command_authorized[0] imply server_session_active[0] and !lifetime_expired[0]` | Commands are authorized only for active non-expired registrations. |
-| `A[] (lifetime_renewed[0] and !lifetime_expired[0]) imply client_registered[0]` | A renewed non-expired lifetime belongs to a registered client. |
-| `E<> update_count[0] == MAX_UPDATES and server_session_active[0]` | The bounded model covers multiple successful Update cycles. |
-
-## Bootstrap-to-Registration Binding Profile
-
-Model:
-
-```text
-framework/generated/registration/Registration_BootstrapBinding.xml
-```
-
-This profile connects Bootstrap and Registration by requiring the Registration server identity and credential to match the values provisioned during Bootstrap.
-
-Current profile constants:
-
-```text
-BINDING_ENABLED = true
-AUTHORIZED_SERVER_ID = 10
-ROGUE_SERVER_ID = 99
-BOOTSTRAPPED_CREDENTIAL = 700
-ROGUE_CREDENTIAL = 999
-```
-
-The model includes both a valid path and a rogue-registration path:
-
-- a correctly bound client can complete Registration and receive command authorization;
-- a client attempting to register with a rogue server identity or credential mismatch triggers a binding violation and is rejected.
-
-Verified properties:
-
-| Property | Meaning |
-| --- | --- |
-| `A[] not deadlock` | The binding workflow is deadlock-free. |
-| `E<> Client0.S_REGISTERED and binding_verified[0]` | A correctly bound client can register. |
-| `E<> binding_violation[0] and registration_rejected[0]` | A rogue Registration binding is reachable and rejected. |
-| `A[] client_registered[0] imply registration_server_id[0] == bootstrapped_server_id[0]` | Registered clients use the bootstrapped server identity. |
-| `A[] client_registered[0] imply registration_credential[0] == bootstrapped_credential[0]` | Registered clients use the bootstrapped credential. |
-| `A[] command_authorized[0] imply client_registered[0] and binding_verified[0]` | Industrial commands require successful binding. |
-| `A[] binding_violation[0] imply !rogue_registration_accepted[0]` | Binding violations cannot be accepted as rogue registrations. |
-
-## Duplicate Endpoint / Identity Binding Profile
-
-Model:
-
-```text
-framework/generated/registration/Registration_IdentityBinding.xml
-```
-
-This profile models a cloned-device attempt:
-
-- `Client0` is the legitimate endpoint owner.
-- `Client1` presents the same endpoint id but a mismatched identity secret.
-- The server detects the duplicate endpoint and rejects the clone.
-- The legitimate endpoint owner remains bound to the server-side session.
-
-Current profile constants:
-
-```text
-IDENTITY_BINDING_ENABLED = true
-DUPLICATE_ENDPOINT_DETECTION_ENABLED = true
-DUPLICATE_ENDPOINT_ID = 0
-LEGIT_SECRET = 321
-CLONE_SECRET = 999
-```
-
-Verified properties:
-
-| Property | Meaning |
-| --- | --- |
-| `A[] not deadlock` | The identity-binding workflow is deadlock-free. |
-| `E<> Client0.S_REGISTERED and identity_binding_verified[0]` | The legitimate endpoint owner can register. |
-| `E<> duplicate_endpoint_detected and Client1.S_REJECTED` | A cloned duplicate endpoint is reachable and rejected. |
-| `A[] duplicate_endpoint_detected imply attack_detected` | Duplicate endpoint detection raises an attack flag. |
-| `A[] duplicate_endpoint_detected imply !client_registered[1]` | The cloned endpoint cannot become registered. |
-| `A[] client_registered[0] imply server_session_owner[endpoint_id[0]] == OWNER_CLIENT0` | The legitimate device owns its endpoint session after registration. |
-| `A[] server_session_owner[DUPLICATE_ENDPOINT_ID] == OWNER_CLIENT0 imply !command_authorized[1]` | The clone cannot receive command authorization after the legitimate owner is bound. |
-| `A[] command_authorized[0] imply identity_binding_verified[0] and server_session_owner[endpoint_id[0]] == OWNER_CLIENT0` | Command authorization requires successful identity binding and preserved endpoint ownership. |
-
-## Deregister / Abnormal Offline Cleanup Profile
-
-Model:
-
-```text
-framework/generated/registration/Registration_DeregisterOffline.xml
-```
-
-This profile completes the Registration lifecycle with two removal paths:
-
-- explicit LwM2M Deregister followed by server-side session cleanup;
-- abnormal device offline followed by cleanup policy enforcement.
-
-Current profile constants:
-
-```text
-CLEANUP_POLICY_ENABLED = true
-```
-
-Verified properties:
-
-| Property | Meaning |
-| --- | --- |
-| `A[] not deadlock` | The Deregister/offline cleanup workflow is deadlock-free. |
-| `E<> deregister_ack_received[0]` | A registered client can explicitly deregister. |
-| `E<> offline_cleanup_done[0]` | The server can clean up an abnormally offline device. |
-| `A[] deregister_ack_received[0] imply !server_session_active[0]` | Deregistered devices cannot retain active server sessions. |
-| `A[] offline_cleanup_done[0] imply !server_session_active[0]` | Offline-cleaned devices cannot retain active server sessions. |
-| `A[] command_authorized[0] imply server_session_active[0] and !deregister_ack_received[0] and !offline_cleanup_done[0]` | Commands are authorized only before cleanup. |
-| `A[] deregister_ack_received[0] imply !command_authorized[0]` | Deregister cleanup disables command authorization. |
-| `A[] offline_cleanup_done[0] imply !command_authorized[0]` | Abnormal offline cleanup disables command authorization. |
+Descriptive query names, `verifyta --query-index` values, and formulas are
+listed in `framework/query-catalog/registration.md`. The profile descriptors are
+under `framework/profiles/registration-*.json`.
 
 ## Simplifications
 
-The model abstracts away:
+The models abstract away:
 
-- exact CoAP method codes and response codes,
-- endpoint name string content,
-- detailed Object/Instance/Resource structures,
-- detailed Registration Update payloads and binding-mode changes,
-- detailed Deregister response codes and offline detection timers,
-- DTLS handshake internals,
-- server-side account/ACL database details.
-- full credential formats and certificate-chain validation.
-- detailed endpoint-name string comparison and server-side persistent database behavior.
+- exact CoAP method and response codes;
+- endpoint-name string content;
+- detailed Object/Instance/Resource structures;
+- detailed Update payloads and binding-mode changes;
+- exact Deregister response codes and offline detection timers;
+- DTLS handshake internals;
+- server-side account/ACL storage and certificate-chain validation.
 
-The paper should describe this as a configurable timed-automata abstraction of Registration safety/reliability, not a byte-level implementation of the LwM2M specification.
+The models are configurable timed-automata abstractions of Registration safety
+and reliability, not byte-level implementations of the LwM2M specification.
 
-## Next Extensions
+## Reproduction
 
-Useful follow-up profiles:
+Run individual profiles from the repository root:
 
-1. `registration-industrial-gateway`: model an edge gateway admitting multiple shopfloor devices under deadline and DoS pressure.
-2. `registration-integrated-lifecycle`: compose Bootstrap binding, identity binding, Update, Deregister, and offline cleanup into one larger end-to-end model if the paper needs a single showcase model.
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\registration-core.json
+powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\registration-attack.json
+powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\registration-lifecycle.json
+powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\registration-bootstrap-binding.json
+powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\registration-identity-binding.json
+powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\registration-deregister-offline.json
+powershell -ExecutionPolicy Bypass -File .\tools\run_framework_profile.ps1 -Profile .\framework\profiles\registration-smc.json
+```
+
+Regenerate the timed models with `tools/build_timed_variant.py` and the four
+specifications under `framework/generated/timed/specs/`.
