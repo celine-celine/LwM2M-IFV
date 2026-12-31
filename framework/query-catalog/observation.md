@@ -153,7 +153,7 @@ Queries:
 
 | Name | verifyta index | Formula |
 | --- | ---: | --- |
-| `notification_delivery` | 1 | `Pr[<=210000; 500] (<> notification_received[0] > 0)` |
+| `notification_delivery` | 1 | `Pr[<=210000; 200] (<> notification_received[0] > 0)` |
 | `expected_received` | 2 | `E[<=210000; 200] (max: notification_received[0])` |
 
 ## Artifact Notes
